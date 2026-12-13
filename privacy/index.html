@@ -5,6 +5,8 @@
 	<!-- 100% privacy-first analytics -->
 	<!-- Umami, self-hosted on our own infrastructure. Cookieless, no localStorage, no personal data stored. -->
 	<script defer src="https://s.tweetfeed.live/script.js" data-website-id="d81a4278-e114-4627-a06d-d3c5178f4950" data-domains="tweetfeed.live"></script>
+	<!-- Own page counter, served from this site. No cookies, no visitor identifier, IP address not stored. -->
+	<script defer src="/_m/v1.js" referrerpolicy="no-referrer"></script>
 	<!-- Ahrefs Web Analytics (cookieless) -->
 	<script src="https://analytics.ahrefs.com/analytics.js" data-key="J59c6Ehci39jQWCQRIWuRw" async></script>
 <link rel="icon" href="../favicon.ico" type="image/x-icon">
@@ -301,6 +303,7 @@
 
 				<h2 id="analytics" class="h5 mt-4 mb-2 font-weight-bold">Analytics</h2>
 				<p class="mb-2">The website uses Umami, which I host myself at s.tweetfeed.live, Ahrefs Web Analytics, and Cloudflare Web Analytics. All three work without cookies. They keep only aggregate counts of page views, referrers, and coarse device and country data. Umami does not store your IP address. None of them uses fingerprinting. The legal basis is my legitimate interest (Art. 6(1)(f) GDPR).</p>
+				<p class="mb-2">I also count page views with a small script of my own, served from this site. It sets no cookies, and it does not store your IP address or any visitor identifier.</p>
 				<p class="mb-2">The API and the MCP server have no browser analytics. When a known AI agent calls the API, the API sends one event to my Umami. The event holds the path and a shortened User-Agent. It holds no IP address.</p>
 
 				<h2 id="logs" class="h5 mt-4 mb-2 font-weight-bold">Logs and rate limits</h2>

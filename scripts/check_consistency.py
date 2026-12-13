@@ -2195,6 +2195,28 @@ GLOBAL_CHECKS = [
 ]
 
 
+def check_own_counter(pages: list[str]) -> list[str]:
+    """Every page or template that carries the Umami tag also carries the own
+    page counter (/_m/v1.js, first party, added 2026-12-13), exactly once.
+    404.html must NOT carry it: the address of a 404 is whatever somebody
+    typed, and the counter stores paths. The templates are covered because
+    the daily regen re-stamps the pages from them."""
+    tag = '<script defer src="/_m/v1.js" referrerpolicy="no-referrer"></script>'
+    failures: list[str] = []
+    for p in pages:
+        html = read(p)
+        n = html.count(tag)
+        if p == "404.html":
+            if "/_m/v1.js" in html:
+                failures.append(f"{p}: must not carry the own page counter")
+            continue
+        if "s.tweetfeed.live/script.js" not in html:
+            continue
+        if n != 1 or html.count("/_m/v1.js") != 1:
+            failures.append(f"{p}: own page counter tag expected once, found {n}")
+    return failures
+
+
 def all_html_pages() -> list[str]:
     return sorted(
         str(p.relative_to(REPO_ROOT))
@@ -2348,6 +2370,16 @@ def main() -> int:
         print(f"[PASS] No JS fetch of raw.githubusercontent.com (site-wide): all {len(pages_all)} pages OK")
     else:
         print(f"[FAIL] No JS fetch of raw.githubusercontent.com (site-wide): {len(failures)} issue(s)")
+        for f in failures:
+            print(f"  - {f}")
+        total_failures += len(failures)
+
+    pages_counter = sorted(set(pages_all) | set(landing_pages()))
+    failures = check_own_counter(pages_counter)
+    if not failures:
+        print(f"[PASS] Own page counter tag (site-wide + templates): all {len(pages_counter)} files OK")
+    else:
+        print(f"[FAIL] Own page counter tag (site-wide + templates): {len(failures)} issue(s)")
         for f in failures:
             print(f"  - {f}")
         total_failures += len(failures)
