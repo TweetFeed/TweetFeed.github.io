@@ -633,8 +633,8 @@
 					</div>
 				</div>
 				<p class="tf-note">Also: <a href="https://tweetfeed.live/feeds/exclusive.csv" data-umami-event="download-csv-exclusive" target="_blank" rel="noopener noreferrer"><code>exclusive.csv</code></a> - the 30-day rows not corroborated by the 5 tracked feeds (URLhaus, ThreatFox, MalwareBazaar, USOM, IPsum) as of the last refresh. What TweetFeed has that the others do not have yet; not a quality tier. Same columns as month.csv, rebuilt every 15 minutes.</p>
-				<div class="alert alert-secondary tf-disclaimer" role="alert">
-					These are community-reported IOCs and their confidence is not always 100%, so adding them straight to a blocklist is not recommended. Run your own analysis first. They work better as a <b>Watchlist</b> or as input to <b>Threat Hunting</b>.
+				<div class="alert alert-secondary tf-disclaimer text-center" role="alert">
+					These are <b class="tf-ink">suspicious</b> IOCs that could <b class="tf-ink">potentially</b> be a threat. The confidence is not always 100%, so do not add them to a blocklist directly.<br>It is strongly recommended to use them for <b class="tf-ink">Threat Hunting</b> or add them to a <b class="tf-ink">Watchlist</b>.
 				</div>
 				<h3 id="blocklist" class="section-heading tf-sect-head">Blocklists</h3>
 				<p>Plain-text exports, one indicator per line (the Zeek file adds two metadata columns), 30-day window, rebuilt every 15 minutes. Full format guide, sample output and FAQ on the <a href="../blocklists/">blocklists page</a>.</p>
