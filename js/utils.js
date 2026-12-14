@@ -449,6 +449,8 @@
       if (window.umami && typeof window.umami.track === 'function') {
         window.umami.track(name, data);
       }
+      // Own counter: only the name of the action, never `data`.
+      if (typeof window.__mvEvent === 'function') window.__mvEvent(name);
     } catch (e) { /* analytics must never break a click handler */ }
   }
 
