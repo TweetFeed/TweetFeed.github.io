@@ -392,6 +392,11 @@
           title: function() { return this.getAttribute('data-tip') || 'Copy'; },
           placement: 'top',
           container: 'body',   // icons sit inside <pre> blocks that clip overflow
+          // Bootstrap's default boundary is the scroll parent: for an icon in a
+          // <pre> with overflow-x:auto that is the ~45px tall box itself, so
+          // Popper squeezed the tooltip on top of the icon and the click hit
+          // .tooltip-inner (4 of 4 /api/ icons, mouse, 14-12). The viewport is.
+          boundary: 'window',
           trigger: 'hover focus'
         });
       });
