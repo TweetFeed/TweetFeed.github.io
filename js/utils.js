@@ -415,6 +415,21 @@
     document.addEventListener('DOMContentLoaded', function() { initCopyTooltips(); });
   }
 
+  // ─── Phone filter placeholder ──────────────────────────────────────────────
+  // On phones the live IOC tables hide the "Search:" label text (table.css,
+  // 14-12) and keep one full-width filter box; the placeholder says what it
+  // does. Desktop keeps its label and gets no placeholder.
+  if (typeof $ !== 'undefined') {
+    $(document).on('init.dt', function(e, settings) {
+      try {
+        if (!window.matchMedia || !window.matchMedia('(max-width: 575.98px)').matches) return;
+        if (!$(settings.nTable).hasClass('tf-live-table')) return;
+        // DataTables writes placeholder="" itself, so test the value, not the attribute.
+        $(settings.nTableWrapper).find('.dataTables_filter input').filter(function() { return !this.placeholder; }).attr('placeholder', 'Filter these IOCs');
+      } catch (err) { /* cosmetic only */ }
+    });
+  }
+
   // ─── Search tracking ───────────────────────────────────────────────────────
   // Delegated so it never competes with the page's own submit handler: this
   // listener only records, it never preventDefaults or stops propagation.
@@ -642,6 +657,16 @@
   // Legacy globals (for gradual migration from inline scripts)
   window.csvJSON = parseCSV;
   window.escapeHtml = escapeHtml;
+
+  // Break opportunities for long IOC values (14-12): a <wbr> after . / - ? = _ :
+  // so a phone wraps "events.teams.|microsoft.com" at the dot instead of
+  // mid-word. Takes text that is ALREADY escaped; none of those characters
+  // occurs inside an entity (&amp; &#39; ...), and <wbr> adds no text, so
+  // copy, filter and CSV export read exactly the same value as before.
+  // Wrapped in span.tf-v: the phone row lays the cell out as a flex box, where
+  // every <wbr> would otherwise split the text into separate flex items.
+  function wbrIoc(escaped) { return '<span class="tf-v">' + String(escaped).replace(/([.\/\-?=_:])/g, '$1<wbr>') + '</span>'; }
+  window.wbrIoc = wbrIoc;
   window.copyClipboard = function(text) { copyToClipboard(text, null); };
   window.addZero = addZero;
   window.number_format = numberFormat;

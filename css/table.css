@@ -391,3 +391,79 @@ input {
 @media (max-width: 575.98px) {
   .table.tf-samples-table tbody tr:nth-child(n+6) { display: none; }
 }
+
+/* Live IOC tables on phones (redesign 14-12, maqueta https://claude.ai/artifact/9Qq3i6YTp9VahZNaiCt9J6):
+   the controls took three rows above the first IOC ("Show N entries", "Search:",
+   a filter input per column) and the pager two lines. Now: one filter box the
+   full width of the card (44px, 16px text, placeholder set by utils.js), no
+   page-size select, no per-column filter row, and one pager line with
+   Previous / current page / Next. Desktop and tablets are unchanged. */
+@media (max-width: 575.98px) {
+  .dataTables_wrapper:has(.tf-live-table) .dataTables_length { display: none; }
+  .dataTables_wrapper:has(.tf-live-table) .dataTables_filter { text-align: left; }
+  .dataTables_wrapper:has(.tf-live-table) .dataTables_filter label { display: flex; width: 100%; margin: 0 0 8px; font-size: 0; }
+  .dataTables_wrapper:has(.tf-live-table) .dataTables_filter input { flex: 1; width: 100%; height: 44px; margin: 0; padding: 0 12px; font-size: 16px; border: 1px solid #000; border-radius: 4px; }
+  .tf-live-table thead tr:nth-child(2) { display: none; }
+  .dataTables_wrapper:has(.tf-live-table) .dataTables_info { font-size: 13px; }
+  .dataTables_wrapper:has(.tf-live-table) .dataTables_paginate { width: 100%; }
+  .dataTables_wrapper:has(.tf-live-table) .dataTables_paginate .pagination { flex-wrap: nowrap; justify-content: space-between; }
+  .dataTables_wrapper:has(.tf-live-table) .paginate_button:not(.previous):not(.next):not(.active) { display: none; }
+  .dataTables_wrapper:has(.tf-live-table) .paginate_button .page-link { min-width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .dataTables_wrapper:has(.tf-live-table) .paginate_button.previous .page-link,
+  .dataTables_wrapper:has(.tf-live-table) .paginate_button.next .page-link { padding: 0 18px; }
+}
+
+/* Maqueta A (14-12): each IOC is one stacked row on phones. The value gets the
+   whole width on top (monospace, wraps at punctuation thanks to wbrIoc(),
+   3 lines at most: copy always takes the full value); author, copy and X go
+   underneath as 34px targets. Classic look kept: row tint by type and the
+   blue author button (feedback_tweetfeed_tables_classic_format). Same pattern
+   as .tf-ioc-table on /tag/ pages (grid rows, thead visually hidden).
+   `.table tr, .table td { width: 10px }` above would shrink the grid row to
+   20px: width:auto !important is load-bearing. */
+@media (max-width: 575.98px) {
+  .tf-live-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tf-live-table, .tf-live-table tbody { display: block; width: 100% !important; }
+  .tf-live-table colgroup { display: none; }
+  .tf-live-table tbody tr { width: auto !important; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 8px; padding: 8px 10px 7px; border-bottom: 1px solid rgba(0, 0, 0, .18); }
+  .tf-live-table tbody td { display: block; min-width: 0; width: auto !important; padding: 0 !important; border: 0 !important; text-align: left !important; }
+  .tf-live-table tbody td.dataTables_empty { grid-column: 1 / -1; text-align: center !important; padding: 12px 0 !important; }
+  .tf-live-table tbody td:nth-child(4) { grid-column: 1 / -1; grid-row: 1; }
+  .tf-live-table.dataTable tbody td > span { display: flex !important; align-items: flex-start; gap: 10px; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible !important; text-align: left !important; white-space: normal !important; word-break: normal !important; overflow-wrap: anywhere; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 14px; line-height: 1.35; }
+  .tf-live-table .tf-v { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+  .tf-live-table .tf-copy { order: 2; flex: none; margin-left: auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--tf-bd-000, #000); border-radius: 4px; background: rgba(255, 255, 255, .65); background: color-mix(in srgb, var(--tf-bg-fff, #fff) 65%, transparent); color: var(--tf-fg-1c1c1c, #1c1c1c); font-size: 15px; }
+  .tf-live-table tbody td:nth-child(2) { grid-row: 2; grid-column: 1; }
+  .tf-live-table .twitterUser { display: inline-flex !important; align-items: center; gap: 6px; width: auto !important; max-width: 100%; padding: 3px 9px !important; font-size: 12.5px; }
+  .tf-live-table .twitterUser img { width: 18px !important; height: 18px !important; border-radius: 50%; }
+  .tf-live-table tbody td:nth-child(6) { grid-row: 2; grid-column: 3; }
+  .tf-live-table tbody td:nth-child(6) a { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--tf-bd-000, #000); border-radius: 4px; background: rgba(255, 255, 255, .65); background: color-mix(in srgb, var(--tf-bg-fff, #fff) 65%, transparent); color: var(--tf-fg-1c1c1c, #000); }
+}
+/* CLS (phones) with the stacked rows above: re-measured 14-12 on the branch
+   build via Playwright, natural card-body height with 10 rows:
+     home #dataTable:        320 -> 1173  360 -> 1126  390/430 -> 1119  575 -> 1077
+     search #dataTableFull:  320 -> 1120  360 -> 1074  390/430 -> 1066  575 -> 1025
+   Reserve the peak of each bracket (rows hold 1-3 lines of value, so this
+   moves with the day's data; re-measure before tightening). Comes after the
+   767/374 rules above, so it wins below 576px. */
+@media (max-width: 575.98px) {
+  .card-body:has(#dataTable) { min-height: 1125px; }
+  .card-body:has(#dataTableFull) { min-height: 1070px; }
+}
+@media (max-width: 374.98px) {
+  .card-body:has(#dataTable) { min-height: 1175px; }
+  .card-body:has(#dataTableFull) { min-height: 1120px; }
+}
+/* wbrIoc() break points are for the stacked phone rows only: Blink honours
+   <wbr> even under white-space:nowrap, so on tablets and desktop the one-line
+   ellipsis cells would wrap at every dot and slash. */
+@media (min-width: 576px) {
+  .tf-v wbr { display: none; }
+}
+/* Laptop (992-1199, 14-12): the Type and Tags cells broke mid-word
+   ('doma|in', '#phishin|g') because the value column's break-anywhere rule
+   reached them. Words stay whole; '#malware #phishing' may still wrap
+   between the two tags. Goes with the laptop width in index.css. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .tf-live-table tbody td:nth-child(3),
+  .tf-live-table tbody td:nth-child(5) { word-break: normal !important; overflow-wrap: normal !important; hyphens: none; }
+}

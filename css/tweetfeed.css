@@ -1922,8 +1922,11 @@ a:hover { color: var(--tf-fg-325d81); }
 	.navbar-nav li a.tf-wordmark,
 	.navbar-nav li a.tf-wordmark:hover,
 	.navbar-nav li a.tf-wordmark:focus-visible { font-size: 18px; padding: 6px 0; }
-	.navbar-nav li a.tf-nav-burger {
+	.navbar-nav li .tf-nav-burger {
 		display: inline-flex;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
 		align-items: center;
 		justify-content: center;
 		width: 44px;
@@ -1933,8 +1936,11 @@ a:hover { color: var(--tf-fg-325d81); }
 		color: var(--tf-nav-fg-000);
 		font-size: 18px;
 	}
-	.navbar-nav li a.tf-nav-burger[aria-expanded="true"] { background: var(--tf-nav-bg-hover); }
-	.navbar-nav li a.tf-nav-burger:focus-visible { outline: 2px solid var(--tf-nav-ol-fff); outline-offset: -2px; }
+	.navbar-nav li .tf-nav-burger[aria-expanded="true"] { background: var(--tf-nav-bg-hover); }
+	.navbar-nav li .tf-nav-burger:focus-visible { outline: 2px solid var(--tf-nav-ol-fff); outline-offset: -2px; }
+	.tf-nav-burger .tf-nav-x { display: none; }
+	.tf-nav-burger[aria-expanded="true"] .fa-bars { display: none; }
+	.tf-nav-burger[aria-expanded="true"] .tf-nav-x { display: block; }
 	.navbar-nav .dropdown-menu.tf-menu {
 		min-width: 264px;
 		max-width: calc(100vw - 24px);
@@ -1966,6 +1972,10 @@ a:hover { color: var(--tf-fg-325d81); }
    on the same optical margins as the page above instead of running edge to
    edge under an inset page. */
 .tf-footer .container-fluid { width: 80%; margin: 0 auto; padding: 0; }
+/* Follows #content's laptop width (index.css, 14-12). */
+@media (min-width: 992px) {
+	.tf-footer .container-fluid { width: clamp(80%, 1200px, 90%); }
+}
 .tf-footer .tf-foot-cols { padding: 36px 0 28px; }
 .tf-footer .tf-foot-col { margin-bottom: 0; }
 .tf-footer .tf-foot-head,
@@ -2029,10 +2039,12 @@ a.tf-social:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offs
 	font-size: 13px;
 	color: var(--tf-fg-555);
 }
-/* Four 25% columns are ~230px at 992px and go ragged as the longer labels
-   wrap. Fall back to a 2x2 grid until 1200px. */
+/* 992-1199: the footer is now 893-1079px wide (90% of the window, 14-12), so
+   four columns fit on one row (brand 22%, link columns 26%) instead of the
+   2x2 grid that made it 827px tall. Measured: no link wraps at 992 or 1024. */
 @media (min-width: 992px) and (max-width: 1199.98px) {
-	.tf-footer .tf-foot-col { margin-bottom: 28px; }
+	.tf-footer .tf-foot-col { flex: 0 0 26%; max-width: 26%; margin-bottom: 0; }
+	.tf-footer .tf-foot-col:first-child { flex-basis: 22%; max-width: 22%; }
 }
 
 /* --- mobile footer ------------------------------------------------------- */
@@ -2582,6 +2594,49 @@ a.tf-social:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offs
 /* Repaso 22-10: mobile burger + theme toggle were rgba(255,255,255,.5) on #1DA1F2 (about 1.7:1).
    Light theme only: same ink as the wordmark next to them. Dark theme keeps its own colours. */
 @media (max-width: 991.98px) {
-	:root:not([data-site-theme="dark"]) .tf-navbar-mobile .navbar-nav li a.tf-nav-burger,
+	:root:not([data-site-theme="dark"]) .tf-navbar-mobile .navbar-nav li .tf-nav-burger,
 	:root:not([data-site-theme="dark"]) .tf-navbar-mobile .site-theme-toggle { color: var(--tf-nav-fg-000) !important; }
+}
+
+
+/* --- mobile menu panel (redesign 14-12) -------------------------------- */
+/* The hamburger opens an in-flow panel the full width of the screen, under
+   the bar (Bootstrap collapse, no overlay, no inner scroller), instead of the
+   old 264px dropdown whose 21 entries needed a scrollbar of their own. Two
+   layouts from site_ia.MOBILE_NAV_STYLE: A = primaries as buttons + 3 groups,
+   B = primaries as a list + "More pages" folded. Boxes keep the 1px black
+   border of the rest of the site. Without JS (no data-site-theme) the panel
+   stays open so every page is still reachable. */
+@media (max-width: 991.98px) {
+	.navbar.tf-navbar-mobile { flex-wrap: wrap; }
+	.tf-mpanel { flex: 0 0 100%; width: 100%; background: var(--tf-bg-fff); border-bottom: 1px solid var(--tf-bd-000); padding: 12px 14px 16px; font-family: 'Rubik', sans-serif; }
+	:root:not([data-site-theme]) .tf-mpanel { display: block; }
+	.tf-mpanel.collapsing { transition: none; }
+	.tf-mp-search { display: flex; align-items: center; gap: 8px; height: 46px; margin: 0 0 12px; padding: 0 12px; border: 1px solid var(--tf-bd-000); border-radius: 4px; background: var(--tf-bg-fff); }
+	.tf-mp-search .fa-search { color: var(--tf-fg-555); }
+	.tf-mpanel .tf-mp-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0 !important; outline: 0; box-shadow: none !important; background: transparent !important; color: var(--tf-fg-1c1c1c); font-size: 16px; }
+	.tf-mpanel a.tf-mp-link { color: var(--tf-fg-1c1c1c); text-decoration: none; }
+	.tf-mpanel a.tf-mp-link:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offset: -2px; }
+	.tf-mpanel a.tf-mp-link[aria-current="page"] { background: var(--tf-bg-f2f2f2); box-shadow: inset 3px 0 0 var(--tf-bd-1178b3); font-weight: 600; }
+	.tf-mpanel .tf-mp-icon { flex: none; width: 22px; display: inline-flex; justify-content: center; color: var(--tf-fg-1178b3); }
+	.tf-mpanel .tf-mp-icon svg, .tf-mpanel svg.tf-mp-icon { width: 16px; height: 16px; fill: currentColor; }
+	.tf-mpanel .tf-mp-ext { font-size: .7em; opacity: .55; margin-left: 2px; }
+	.tf-mp-head { margin: 14px 2px 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tf-fg-4b5563); }
+	.tf-mp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--tf-bd-000); border-left: 1px solid var(--tf-bd-000); }
+	.tf-mpanel a.tf-mp-row { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; font-size: 15px; line-height: 1.2; border-right: 1px solid var(--tf-bd-000); border-bottom: 1px solid var(--tf-bd-000); }
+	.tf-mpanel a.tf-mp-cta { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; font-size: 16px; color: #fff; }
+	/* A */
+	.tf-mp-prim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+	.tf-mpanel a.tf-mp-tile { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 12px; border: 1px solid var(--tf-bd-000); border-radius: 4px; font-size: 16px; font-weight: 500; }
+	.tf-mpanel-A .tf-mp-cta { margin-top: 16px; }
+	/* B */
+	.tf-mp-list { border-top: 1px solid var(--tf-bd-000); }
+	.tf-mpanel a.tf-mp-line { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 6px; font-size: 17px; font-weight: 500; border-bottom: 1px solid var(--tf-border, #ddd); }
+	.tf-mp-more > summary { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 6px; font-size: 17px; font-weight: 500; color: var(--tf-fg-1c1c1c); border-bottom: 1px solid var(--tf-bd-000); cursor: pointer; list-style: none; }
+	.tf-mp-more > summary::-webkit-details-marker { display: none; }
+	.tf-mp-more .tf-mp-chev { margin-left: auto; font-size: 13px; opacity: .6; }
+	.tf-mp-more[open] .tf-mp-chev { transform: rotate(180deg); }
+	.tf-mp-more .tf-mp-grid { margin: 10px 0 4px; }
+	.tf-mp-util { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+	.tf-mpanel a.tf-mp-docs { display: flex; align-items: center; justify-content: center; gap: 6px; height: 46px; border: 1px solid var(--tf-bd-000); border-radius: 4px; font-size: 16px; }
 }

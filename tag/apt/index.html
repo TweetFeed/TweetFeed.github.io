@@ -67,9 +67,9 @@
 	<!-- Custom styles for this template -->
 	<link href="../../css/sb-admin-2.min.css" rel="stylesheet">
 	<!-- Custom CSS 0xDanielLopez -->
-	<link href="../../css/table.min.css?v=9" rel="stylesheet">
-	<link href="../../css/index.min.css?v=78" rel="stylesheet">
-	<link href="../../css/tweetfeed.min.css?v=78" rel="stylesheet">
+	<link href="../../css/table.min.css?v=10" rel="stylesheet">
+	<link href="../../css/index.min.css?v=80" rel="stylesheet">
+	<link href="../../css/tweetfeed.min.css?v=80" rel="stylesheet">
 	<!-- Structured data -->
 	<script type="application/ld+json">
 	{
@@ -278,35 +278,48 @@
 						<li class="nav-item">
 							<button type="button" class="site-theme-toggle" data-theme-toggle data-label-to-dark="Switch to dark theme" data-label-to-light="Switch to light theme" aria-label="Switch to dark theme"><i class="fas fa-moon" aria-hidden="true"></i><i class="fas fa-sun" aria-hidden="true"></i></button>
 						</li>
-						<li class="nav-item dropdown">
-							<a class="nav-link tf-nav-burger" href="#" role="button" aria-label="Menu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></a>
-							<div class="dropdown-menu dropdown-menu-right tf-menu">
-								<a class="dropdown-item tf-menu-item" href="../../agents/"><svg class="tf-menu-icon" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/></svg> Agents</a>
-								<a class="dropdown-item tf-menu-item" href="../../campaigns/"><i class="fas fa-project-diagram tf-menu-icon" aria-hidden="true"></i> Campaigns</a>
-								<a class="dropdown-item tf-menu-item" href="../../dashboard/"><i class="fas fa-th tf-menu-icon" aria-hidden="true"></i> Dashboard</a>
-								<a class="dropdown-item tf-menu-item" href="../../hunt/"><i class="fas fa-bullseye tf-menu-icon" aria-hidden="true"></i> Hunt</a>
-								<a class="dropdown-item tf-menu-item" href="../../feeds/"><i class="fas fa-rss tf-menu-icon" aria-hidden="true"></i> Feeds</a>
-								<a class="dropdown-item tf-menu-item" href="../../api/"><i class="fas fa-code tf-menu-icon" aria-hidden="true"></i> API</a>
-								<a class="dropdown-item tf-menu-item" href="../../search/"><i class="fas fa-search tf-menu-icon" aria-hidden="true"></i> Search</a>
-								<hr class="dropdown-divider">
-								<a class="dropdown-item tf-menu-item" href="../../graphs/"><i class="fas fa-chart-pie tf-menu-icon" aria-hidden="true"></i> Graphs</a>
-								<a class="dropdown-item tf-menu-item" href="../../trends/"><i class="fas fa-chart-line tf-menu-icon" aria-hidden="true"></i> Trends</a>
-								<a class="dropdown-item tf-menu-item" href="../../researchers/"><i class="fas fa-users tf-menu-icon" aria-hidden="true"></i> Researchers</a>
-								<a class="dropdown-item tf-menu-item" href="../../tags/" aria-current="page"><i class="fas fa-hashtag tf-menu-icon" aria-hidden="true"></i> Tags</a>
-								<a class="dropdown-item tf-menu-item" href="../../ioc-types/"><i class="fas fa-list tf-menu-icon" aria-hidden="true"></i> IOC types</a>
-								<a class="dropdown-item tf-menu-item" href="../../malicious-domains/"><i class="fas fa-globe tf-menu-icon" aria-hidden="true"></i> Malicious domains</a>
-								<a class="dropdown-item tf-menu-item" href="../../malicious-ips/"><i class="fas fa-map-marker-alt tf-menu-icon" aria-hidden="true"></i> Malicious IPs</a>
-								<a class="dropdown-item tf-menu-item" href="../../blocklists/"><i class="fas fa-ban tf-menu-icon" aria-hidden="true"></i> Blocklists</a>
-								<a class="dropdown-item tf-menu-item" href="../../about/"><i class="fas fa-question-circle tf-menu-icon" aria-hidden="true"></i> About</a>
-								<a class="dropdown-item tf-menu-item" href="../../changelog/"><i class="fas fa-history tf-menu-icon" aria-hidden="true"></i> Changelog</a>
-								<a class="dropdown-item tf-menu-item" href="https://x.com/i/lists/1423693426437001224" target="_blank" rel="noopener noreferrer"><svg class="tf-menu-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1227" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M714.163 519.284 1160.89 0h-105.86L667.137 450.887 357.328 0H0l468.492 681.821L0 1226.37h105.866l409.625-476.152 327.181 476.152H1200L714.137 519.284h.026ZM569.165 687.828l-47.468-67.894-377.686-540.24h162.604l304.797 435.991 47.468 67.894 396.2 566.721H892.476L569.165 687.854v-.026Z"/></svg> X List <i class="fas fa-external-link-alt tf-menu-ext" aria-hidden="true"></i></a>
-								<a class="dropdown-item tf-menu-item" href="https://phishunt.io/" target="_blank" rel="noopener noreferrer"><i class="fas fa-fish tf-menu-icon" aria-hidden="true"></i> phishunt.io <i class="fas fa-external-link-alt tf-menu-ext" aria-hidden="true"></i></a>
-								<hr class="dropdown-divider">
-								<a class="dropdown-item tf-menu-item" href="../../docs/"><i class="fas fa-book tf-menu-icon" aria-hidden="true"></i> Docs</a>
-								<a class="dropdown-item btn btn-tf nav-cta" href="https://github.com/0xDanielLopez/TweetFeed/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer"><i class="fas fa-comment-dots nav-cta-icon" aria-hidden="true"></i> Feedback <i class="fas fa-external-link-alt nav-cta-ext" aria-hidden="true"></i></a>
-							</div>
+						<li class="nav-item">
+							<button type="button" class="nav-link tf-nav-burger" data-toggle="collapse" data-target="#tf-mpanel" aria-controls="tf-mpanel" aria-expanded="false" aria-label="Menu"><i class="fas fa-bars" aria-hidden="true"></i><svg class="tf-nav-x" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
 						</li>
 					</ul>
+				</div>
+				<div class="collapse tf-mpanel tf-mpanel-A" id="tf-mpanel">
+					<form class="tf-mp-search" action="../../search/" method="get" role="search">
+						<i class="fas fa-search" aria-hidden="true"></i>
+						<input type="search" name="q" placeholder="Search an IOC: URL, domain, IP or hash" aria-label="Search an IOC" autocomplete="off" autocapitalize="off" spellcheck="false">
+					</form>
+					<div class="tf-mp-prim">
+						<a class="tf-mp-link tf-mp-tile" href="../../agents/"><svg class="tf-mp-icon" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/></svg> <span>Agents</span></a>
+						<a class="tf-mp-link tf-mp-tile" href="../../campaigns/"><i class="fas fa-project-diagram tf-mp-icon" aria-hidden="true"></i> <span>Campaigns</span></a>
+						<a class="tf-mp-link tf-mp-tile" href="../../dashboard/"><i class="fas fa-th tf-mp-icon" aria-hidden="true"></i> <span>Dashboard</span></a>
+						<a class="tf-mp-link tf-mp-tile" href="../../hunt/"><i class="fas fa-bullseye tf-mp-icon" aria-hidden="true"></i> <span>Hunt</span></a>
+						<a class="tf-mp-link tf-mp-tile" href="../../feeds/"><i class="fas fa-rss tf-mp-icon" aria-hidden="true"></i> <span>Feeds</span></a>
+						<a class="tf-mp-link tf-mp-tile" href="../../api/"><i class="fas fa-code tf-mp-icon" aria-hidden="true"></i> <span>API</span></a>
+					</div>
+					<p class="tf-mp-head">Explore</p>
+					<div class="tf-mp-grid">
+						<a class="tf-mp-link tf-mp-row" href="../../graphs/"><i class="fas fa-chart-pie tf-mp-icon" aria-hidden="true"></i> <span>Graphs</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../../trends/"><i class="fas fa-chart-line tf-mp-icon" aria-hidden="true"></i> <span>Trends</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../../researchers/"><i class="fas fa-users tf-mp-icon" aria-hidden="true"></i> <span>Researchers</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../../tags/" aria-current="page"><i class="fas fa-hashtag tf-mp-icon" aria-hidden="true"></i> <span>Tags</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../../ioc-types/"><i class="fas fa-list tf-mp-icon" aria-hidden="true"></i> <span>IOC types</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../../search/"><i class="fas fa-search tf-mp-icon" aria-hidden="true"></i> <span>Search</span></a>
+					</div>
+					<p class="tf-mp-head">Blocklists</p>
+					<div class="tf-mp-grid">
+						<a class="tf-mp-link tf-mp-row" href="../../malicious-domains/"><i class="fas fa-globe tf-mp-icon" aria-hidden="true"></i> <span>Malicious domains</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../../malicious-ips/"><i class="fas fa-map-marker-alt tf-mp-icon" aria-hidden="true"></i> <span>Malicious IPs</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../../blocklists/"><i class="fas fa-ban tf-mp-icon" aria-hidden="true"></i> <span>Blocklists</span></a>
+					</div>
+					<p class="tf-mp-head">Project</p>
+					<div class="tf-mp-grid">
+						<a class="tf-mp-link tf-mp-row" href="../../about/"><i class="fas fa-question-circle tf-mp-icon" aria-hidden="true"></i> <span>About</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../../changelog/"><i class="fas fa-history tf-mp-icon" aria-hidden="true"></i> <span>Changelog</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../../docs/"><i class="fas fa-book tf-mp-icon" aria-hidden="true"></i> <span>Docs</span></a>
+						<a class="tf-mp-link tf-mp-row" href="https://x.com/i/lists/1423693426437001224" target="_blank" rel="noopener noreferrer"><svg class="tf-mp-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1227" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M714.163 519.284 1160.89 0h-105.86L667.137 450.887 357.328 0H0l468.492 681.821L0 1226.37h105.866l409.625-476.152 327.181 476.152H1200L714.137 519.284h.026ZM569.165 687.828l-47.468-67.894-377.686-540.24h162.604l304.797 435.991 47.468 67.894 396.2 566.721H892.476L569.165 687.854v-.026Z"/></svg> <span>X List <i class="fas fa-external-link-alt tf-mp-ext" aria-hidden="true"></i></span></a>
+						<a class="tf-mp-link tf-mp-row" href="https://phishunt.io/" target="_blank" rel="noopener noreferrer"><i class="fas fa-fish tf-mp-icon" aria-hidden="true"></i> <span>phishunt.io <i class="fas fa-external-link-alt tf-mp-ext" aria-hidden="true"></i></span></a>
+					</div>
+					<a class="tf-mp-link btn btn-tf tf-mp-cta" href="https://github.com/0xDanielLopez/TweetFeed/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer"><i class="fas fa-comment-dots" aria-hidden="true"></i> Feedback <i class="fas fa-external-link-alt tf-mp-ext" aria-hidden="true"></i></a>
 				</div>
 			</nav>
 			<!-- Top bar end -->
@@ -685,7 +698,7 @@
 	<script defer src="../../vendor/jquery/jquery.min.js"></script>
 	<script defer src="../../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 	<!-- TweetFeed shared utilities (delegated tf-copy click handler) -->
-	<script defer src="../../js/utils.js?v=12"></script>
+	<script defer src="../../js/utils.js?v=13"></script>
 	<script>document.addEventListener('DOMContentLoaded', function () {
 	$(function() { $('[data-toggle="tooltip"]').tooltip() });
 	});</script>

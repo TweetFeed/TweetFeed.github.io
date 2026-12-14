@@ -13,6 +13,19 @@ body {
     margin-right: 10%;
 }
 
+/* Laptop width (redesign 14-12, maqueta https://claude.ai/artifact/9Qq3i6YTp9VahZNaiCt9J6):
+   80% left the home table at 819px on a 1024 screen ('doma|in', '#phishin|g',
+   KPI and Export buttons wrapping). Aim at 1200px, never under 80% nor over
+   90% of the window: 922px at 1024, 1200 at 1366, 1371 at 1714. Docs pages
+   keep their own 94% rule (tweetfeed.css, .docs-wrap). */
+@media (min-width: 992px) {
+    #content:not(:has(> .docs-wrap)) {
+        width: clamp(80%, 1200px, 90%);
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
 /* The footer opens with a 1px solid black rule and #content had no bottom
    padding, so on 16 of the 21 pages measured the last element ended exactly
    where the footer began and the two black rules touched. The footer starts

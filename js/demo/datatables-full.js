@@ -18,7 +18,7 @@ $(document).ready(function() {
     function renderValue( value, type ) {
         if ( type === 'filter' ) { return escapeHtml( value ); }
         if ( type !== 'display' ) { return value; }
-        return '<span style="display: block; width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;"><i class="tf-copy far fa-copy" data-copy="' + escapeHtml(value) + '" role="button" tabindex="0" aria-label="Copy IOC value" title="Copy"></i> ' + escapeHtml(value) + '</span>';
+        return '<span style="display: block; width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;"><i class="tf-copy far fa-copy" data-copy="' + escapeHtml(value) + '" role="button" tabindex="0" aria-label="Copy IOC value" title="Copy"></i> ' + wbrIoc(escapeHtml(value)) + '</span>';
     }
 
     function renderTweet( tweetUrl, type ) {

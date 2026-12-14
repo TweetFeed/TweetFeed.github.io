@@ -148,14 +148,17 @@ def extract_mobile_dropdown(html: str) -> list[str] | None:
     block = _block(html, MOBILE_NAV_RE, "nav")
     if block is None:
         return None
-    m = re.search(r'<div class="dropdown-menu[^"]*">', block)
+    # Since the 14-12 redesign the hamburger opens an in-flow panel
+    # (div#tf-mpanel, Bootstrap collapse) instead of a .dropdown-menu. Every
+    # destination in it is an <a class="tf-mp-link ..."> in DOM order.
+    m = re.search(r'<div class="collapse tf-mpanel[^"]*" id="tf-mpanel">', block)
     if not m:
         return None
     try:
         menu = block[m.start():close_element(block, m.start(), "div")]
     except ValueError:
         return None
-    return re.findall(r'<a class="dropdown-item[^"]*"\s+href="([^"]+)"', menu)
+    return re.findall(r'<a class="tf-mp-link[^"]*"\s+href="([^"]+)"', menu)
 
 
 def extract_footer_links(html: str, mobile: bool) -> list[str] | None:
@@ -248,15 +251,16 @@ def check_nav_order(pages: list[str]) -> list[str]:
 
 
 def check_dropdown_menu_count(pages: list[str]) -> list[str]:
-    """Exactly two dropdown menus per page: desktop More, mobile hamburger.
+    """Exactly one dropdown menu per page: the desktop More (the mobile
+    hamburger is an in-flow panel since 14-12, see extract_mobile_dropdown).
 
     Cheap, and it permanently prevents a third menu from re-breaking any of the
     scoped extractors above."""
     failures: list[str] = []
     for p in pages:
         n = read(p).count('class="dropdown-menu')
-        if n != 2:
-            failures.append(f"{p}: expected exactly 2 dropdown menus, found {n}")
+        if n != 1:
+            failures.append(f"{p}: expected exactly 1 dropdown menu, found {n}")
     return failures
 
 
@@ -384,7 +388,7 @@ def check_footer_headings(pages: list[str]) -> list[str]:
 
 
 SHELL_HREF_RE = re.compile(
-    r'<a class="(?:nav-link|dropdown-item|tf-foot-link|tf-mfoot-link|tf-social|tf-foot-wordmark)[^"]*"'
+    r'<a class="(?:nav-link|dropdown-item|tf-mp-link|tf-foot-link|tf-mfoot-link|tf-social|tf-foot-wordmark)[^"]*"'
     r'\s+href="([^"]+)"'
 )
 

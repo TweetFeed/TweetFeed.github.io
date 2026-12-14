@@ -102,16 +102,32 @@ def nav_more_links():
     return [l for l in NAV_MORE if l is not None]
 
 
-def nav_mobile():
-    """Mobile hamburger order: primaries + Search, the More tail, then utility.
+# --- Mobile panel (redesign 14-12, maqueta https://claude.ai/artifact/9Qq3i6YTp9VahZNaiCt9J6)
+# The hamburger opens an in-flow panel the full width of the screen (it used to
+# be a 264px dropdown with 21 entries and a scrollbar of its own: Docs and
+# Feedback sat below the fold of the menu). The operator picks the layout:
+#   "A" = IOC search, the 6 primaries as buttons, the rest in 3 labelled groups
+#   "B" = IOC search, the 6 primaries as a list, the rest folded in "More pages"
+MOBILE_NAV_STYLE = "A"
 
-    None entries are group separators, rendered as <hr class="dropdown-divider">
-    exactly like the desktop More menu."""
-    return NAV_PRIMARY + [SEARCH] + [None] + nav_more_links() + [None] + [DOCS, FEEDBACK]
+_MORE_BY_LABEL = {l.label: l for l in NAV_MORE if l is not None}
+NAV_MOBILE_GROUPS = [
+    ("Explore", [_MORE_BY_LABEL[k] for k in ("Graphs", "Trends", "Researchers", "Tags", "IOC types")] + [SEARCH]),
+    ("Blocklists", [_MORE_BY_LABEL[k] for k in ("Malicious domains", "Malicious IPs", "Blocklists")]),
+    ("Project", [_MORE_BY_LABEL["About"], _MORE_BY_LABEL["Changelog"], DOCS, _MORE_BY_LABEL["X List"], _MORE_BY_LABEL["phishunt.io"]]),
+]
+
+
+def nav_mobile_more():
+    """Style B: everything that is not a primary, minus Docs (Docs sits next to Feedback)."""
+    return [l for _, links in NAV_MOBILE_GROUPS for l in links if l is not DOCS]
 
 
 def nav_mobile_links():
-    return [l for l in nav_mobile() if l is not None]
+    """Panel anchors in DOM order (check_consistency compares against this)."""
+    if MOBILE_NAV_STYLE == "B":
+        return NAV_PRIMARY + nav_mobile_more() + [DOCS, FEEDBACK]
+    return NAV_PRIMARY + [l for _, links in NAV_MOBILE_GROUPS for l in links] + [FEEDBACK]
 
 
 # --- Footer ----------------------------------------------------------------
