@@ -370,7 +370,17 @@
   // element for screen readers. Safe to call again with a container after
   // inserting rows (search tables): already-initialised icons are skipped, and
   // it does nothing when jQuery or the Bootstrap tooltip plugin is missing.
+  // Touch screens get no tooltip at all. A tap fires the emulated hover/focus
+  // first, the tooltip opens over the icon and the click lands on
+  // .tooltip-inner instead of the icon, so the copy never happened (measured
+  // 14-12 on the corner icons of .code-block, Chrome and WebKit as iPhone 14).
+  // iOS also drops the click when a hover handler changes the page. A touch
+  // screen has no hover to explain the icon to anyway: aria-label stays.
+  function canHover() {
+    try { return !window.matchMedia || window.matchMedia('(hover: hover)').matches; } catch (e) { return true; }
+  }
   function initCopyTooltips(root) {
+    if (!canHover()) return;
     if (typeof $ === 'undefined' || !$.fn || typeof $.fn.tooltip !== 'function') return;
     try {
       var $els = root ? $(root).find('.tf-copy').addBack('.tf-copy') : $('.tf-copy');
@@ -392,7 +402,7 @@
     // Safety net for icons inserted after DOM ready: first hover/focus
     // initialises the tooltip and shows it right away.
     $(document).off('mouseenter.tfcopytip focusin.tfcopytip').on('mouseenter.tfcopytip focusin.tfcopytip', '.tf-copy', function() {
-      if ($(this).data('tfCopyTip')) return;
+      if ($(this).data('tfCopyTip') || !canHover()) return;
       initCopyTooltips(this);
       if ($.fn.tooltip) { try { $(this).tooltip('show'); } catch (e) {} }
     });
