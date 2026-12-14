@@ -113,6 +113,16 @@ body {
         font-size: 28px;
     }
 }
+/* /feeds/ format cards (col-6): a one-word title broke mid-letter at 390px
+   ('ADGUAR / D', 14-12), because an inherited rule lets long words break.
+   keep-all restores plain wrapping at spaces. Measured 14-12 at 360/375/390/414:
+   every one-word title on one line at its normal size, none overflowing. */
+@media (max-width: 419.98px) {
+    .col-6 > .card .cardTitle {
+        word-break: keep-all;
+        overflow-wrap: normal;
+    }
+}
 /* Same grids, icon side: 'Month' + ? icon needs ~129px at 36px (101px at 28px)
    but a col-6 header only has 87px (320) to ~122px (404) after its 20px side
    padding, so the icon dropped under the word and that header ended up 24px
