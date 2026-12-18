@@ -294,6 +294,18 @@ a.twitterUser.btn {
 	text-decoration: none;
 }
 
+/* PageSpeed/axe color-contrast: white chip text is scored against its
+   text-shadow colour (blend of the shadow over the blue = 3.8:1). A 0.65 alpha
+   shadow blends to ~4.7:1 and is only a slightly darker 1px halo. Same
+   geometry as table.css (1px 1px 1px). */
+a.twitterUser.btn { text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.65); }
+
+/* Light-theme pagination colours nudged to >= 4.5:1 on white (was #4e73df
+   4.34:1 and disabled #858796 3.56:1). Dark theme overrides below win by
+   specificity. */
+.page-link { color: #4a6fdb; }
+.page-item.disabled .page-link { color: #727484; }
+
 /* Sticky-footer support: make #wrapper fill viewport so #content-wrapper's
    flex column (nav + #content with flex:1 + footer) pushes footer to bottom
    on short pages like /ioc-types/. SB Admin 2 ships #content { flex:1 0 auto }
