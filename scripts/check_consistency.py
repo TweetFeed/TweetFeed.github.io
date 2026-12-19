@@ -1783,7 +1783,8 @@ RSS_LINK_RE = re.compile(
     r'<link rel="alternate" type="application/rss\+xml"[^>]*href="([^"]+)"[^>]*>'
 )
 RSS_ALLOWED_HREFS = {"https://tweetfeed.live/rss.xml", "rss.xml"}
-RSS_ALLOWED_FAMILY_RE = re.compile(r"^rss/type/[\w-]+\.xml$")
+# Absolute form too: a page in a subfolder cannot use the root-relative path (2026-12-19).
+RSS_ALLOWED_FAMILY_RE = re.compile(r"^(?:https://tweetfeed\.live/)?rss/type/[\w-]+\.xml$")
 
 
 def check_rss_autodiscovery(pages: list[str]) -> list[str]:

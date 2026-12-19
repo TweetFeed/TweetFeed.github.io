@@ -38,7 +38,7 @@
 	<meta name="author" content="tweetfeed.live">
 	<meta name="keywords" content="malicious domains,phishing domains,scam domains,malware domains,c2 domains,ioc feed,osint,Threat Intelligence">
 	<link rel="canonical" href="https://tweetfeed.live/malicious-domains/">
-	<link rel="alternate" type="application/rss+xml" title="TweetFeed - all IOCs" href="https://tweetfeed.live/rss.xml">
+	<link rel="alternate" type="application/rss+xml" title="TweetFeed - domain IOCs" href="https://tweetfeed.live/rss/type/domain.xml">
 	<title>Malicious Domain List - Bad, Phishing &amp; Malware Domains - TweetFeed</title>
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image">
@@ -160,7 +160,7 @@
 			{"@type": "DataDownload", "name": "Week (CSV)",        "encodingFormat": "text/csv",         "contentUrl": "https://raw.githubusercontent.com/0xDanielLopez/TweetFeed/master/week.csv"},
 			{"@type": "DataDownload", "name": "Month (CSV)",       "encodingFormat": "text/csv",         "contentUrl": "https://raw.githubusercontent.com/0xDanielLopez/TweetFeed/master/month.csv"},
 			{"@type": "DataDownload", "name": "Year (CSV)",        "encodingFormat": "text/csv",         "contentUrl": "https://raw.githubusercontent.com/0xDanielLopez/TweetFeed/master/year.csv"},
-			{"@type": "DataDownload", "name": "RSS",               "encodingFormat": "application/rss+xml", "contentUrl": "https://tweetfeed.live/rss.xml"}
+			{"@type": "DataDownload", "name": "RSS",               "encodingFormat": "application/rss+xml", "contentUrl": "https://tweetfeed.live/rss/type/domain.xml"}
 		]
 	}
 	</script>
@@ -420,7 +420,7 @@
 						<div class="card shadow h-100">
 							<div class="card-header text-center">
 								<span class="card-text cardTitle">Today</span>
-								<i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="right" title="URLs collected since 00:00 UTC today"></i>
+								<i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="right" title="Domains collected since 00:00 UTC today"></i>
 								<hr>
 								<p style="font-size: 32px; font-weight: 600; color: var(--tf-fg-0026e6); margin-bottom: 0.25rem; font-family: 'Rubik', sans-serif;" class="mu-today">-</p>
 								<p style="font-size: 13px; color: var(--tf-fg-737373); margin-bottom: 0;">malicious domains</p>
@@ -431,7 +431,7 @@
 						<div class="card shadow h-100">
 							<div class="card-header text-center">
 								<span class="card-text cardTitle">Week</span>
-								<i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="right" title="URLs collected in the last 7 days"></i>
+								<i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="right" title="Domains collected in the last 7 days"></i>
 								<hr>
 								<p style="font-size: 32px; font-weight: 600; color: var(--tf-fg-0026e6); margin-bottom: 0.25rem; font-family: 'Rubik', sans-serif;" class="mu-week">-</p>
 								<p style="font-size: 13px; color: var(--tf-fg-737373); margin-bottom: 0;">malicious domains</p>
@@ -442,7 +442,7 @@
 						<div class="card shadow h-100">
 							<div class="card-header text-center">
 								<span class="card-text cardTitle">Month</span>
-								<i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="right" title="URLs collected in the last 30 days"></i>
+								<i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="right" title="Domains collected in the last 30 days"></i>
 								<hr>
 								<p style="font-size: 32px; font-weight: 600; color: var(--tf-fg-0026e6); margin-bottom: 0.25rem; font-family: 'Rubik', sans-serif;" class="mu-month">-</p>
 								<p style="font-size: 13px; color: var(--tf-fg-737373); margin-bottom: 0;">malicious domains</p>
@@ -453,7 +453,7 @@
 						<div class="card shadow h-100">
 							<div class="card-header text-center">
 								<span class="card-text cardTitle">Year</span>
-								<i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="right" title="URLs collected in the last 365 days"></i>
+								<i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="right" title="Domains collected in the last 365 days"></i>
 								<hr>
 								<p style="font-size: 32px; font-weight: 600; color: var(--tf-fg-0026e6); margin-bottom: 0.25rem; font-family: 'Rubik', sans-serif;" class="mu-year">-</p>
 								<p style="font-size: 13px; color: var(--tf-fg-737373); margin-bottom: 0;">malicious domains</p>
@@ -548,9 +548,9 @@
 								</colgroup>
 								<thead><tr><th scope="col">Format</th><th scope="col">Where</th><th scope="col" class="d-none d-lg-table-cell">Best for</th></tr></thead>
 								<tbody>
-									<tr><td><b>JSON API</b></td><td><a href="https://api.tweetfeed.live/v1/week/domain" target="_blank" rel="noopener noreferrer"><code>api.tweetfeed.live/<wbr>v1/&lt;window&gt;/domain</code></a></td><td class="d-none d-lg-table-cell">SOAR / SIEM enrichment, scripts</td></tr>
-									<tr><td><b>CSV</b></td><td><a href="../feeds/" class="text-decoration-none">today / week / month / year .csv</a></td><td class="d-none d-lg-table-cell">bulk import, spreadsheets, blocklists</td></tr>
-									<tr><td><b>RSS</b></td><td><a href="https://tweetfeed.live/rss.xml" target="_blank" rel="noopener noreferrer"><code>rss.xml</code></a></td><td class="d-none d-lg-table-cell">watch new IOCs in a reader</td></tr>
+									<tr><td><b>JSON API</b></td><td><a href="https://api.tweetfeed.live/v1/week/domain" target="_blank" rel="noopener noreferrer"><code>api.tweetfeed.live/<wbr>v1/<wbr>&lt;today|week|month&gt;/<wbr>domain</code></a></td><td class="d-none d-lg-table-cell">SOAR / SIEM enrichment, scripts</td></tr>
+									<tr><td><b>CSV</b></td><td><a href="../feeds/" class="text-decoration-none">today / week / month / year .csv</a></td><td class="d-none d-lg-table-cell">bulk import, spreadsheets (all IOC types, column 3 = type)</td></tr>
+									<tr><td><b>RSS</b></td><td><a href="https://tweetfeed.live/rss/type/domain.xml" target="_blank" rel="noopener noreferrer"><code>rss/<wbr>type/<wbr>domain.xml</code></a></td><td class="d-none d-lg-table-cell">watch new domains in a reader</td></tr>
 									<tr><td><b>MCP</b></td><td><a href="../agents/" class="text-decoration-none">mcp.tweetfeed.live</a></td><td class="d-none d-lg-table-cell">live lookups from AI agents / Claude</td></tr>
 								</tbody>
 							</table>

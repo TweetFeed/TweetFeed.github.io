@@ -38,7 +38,7 @@
 	<meta name="author" content="tweetfeed.live">
 	<meta name="keywords" content="malicious urls,phishing urls,scam urls,malware urls,c2 urls,ioc feed,osint,Threat Intelligence">
 	<link rel="canonical" href="https://tweetfeed.live/malicious-urls/">
-	<link rel="alternate" type="application/rss+xml" title="TweetFeed - all IOCs" href="https://tweetfeed.live/rss.xml">
+	<link rel="alternate" type="application/rss+xml" title="TweetFeed - url IOCs" href="https://tweetfeed.live/rss/type/url.xml">
 	<title>Malicious URLs Feed - Free Phishing & Scam URL List - TweetFeed</title>
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image">
@@ -160,7 +160,7 @@
 			{"@type": "DataDownload", "name": "Week (CSV)",        "encodingFormat": "text/csv",         "contentUrl": "https://raw.githubusercontent.com/0xDanielLopez/TweetFeed/master/week.csv"},
 			{"@type": "DataDownload", "name": "Month (CSV)",       "encodingFormat": "text/csv",         "contentUrl": "https://raw.githubusercontent.com/0xDanielLopez/TweetFeed/master/month.csv"},
 			{"@type": "DataDownload", "name": "Year (CSV)",        "encodingFormat": "text/csv",         "contentUrl": "https://raw.githubusercontent.com/0xDanielLopez/TweetFeed/master/year.csv"},
-			{"@type": "DataDownload", "name": "RSS",               "encodingFormat": "application/rss+xml", "contentUrl": "https://tweetfeed.live/rss.xml"}
+			{"@type": "DataDownload", "name": "RSS",               "encodingFormat": "application/rss+xml", "contentUrl": "https://tweetfeed.live/rss/type/url.xml"}
 		]
 	}
 	</script>
@@ -556,15 +556,16 @@
 								</colgroup>
 								<thead><tr><th scope="col">Format</th><th scope="col">Where</th><th scope="col" class="d-none d-lg-table-cell">Best for</th></tr></thead>
 								<tbody>
-									<tr><td><b>JSON API</b></td><td><a href="https://api.tweetfeed.live/v1/week/url" target="_blank" rel="noopener noreferrer"><code>api.tweetfeed.live/<wbr>v1/&lt;window&gt;/url</code></a></td><td class="d-none d-lg-table-cell">SOAR / SIEM enrichment, scripts</td></tr>
-									<tr><td><b>CSV</b></td><td><a href="../feeds/" class="text-decoration-none">today / week / month / year .csv</a></td><td class="d-none d-lg-table-cell">bulk import, spreadsheets, blocklists</td></tr>
-									<tr><td><b>RSS</b></td><td><a href="https://tweetfeed.live/rss.xml" target="_blank" rel="noopener noreferrer"><code>rss.xml</code></a></td><td class="d-none d-lg-table-cell">watch new IOCs in a reader</td></tr>
+									<tr><td><b>JSON API</b></td><td><a href="https://api.tweetfeed.live/v1/week/url" target="_blank" rel="noopener noreferrer"><code>api.tweetfeed.live/<wbr>v1/<wbr>&lt;today|week|month&gt;/<wbr>url</code></a></td><td class="d-none d-lg-table-cell">SOAR / SIEM enrichment, scripts</td></tr>
+									<tr><td><b>CSV</b></td><td><a href="../feeds/" class="text-decoration-none">today / week / month / year .csv</a></td><td class="d-none d-lg-table-cell">bulk import, spreadsheets (all IOC types, column 3 = type)</td></tr>
+									<tr><td><b>RSS</b></td><td><a href="https://tweetfeed.live/rss/type/url.xml" target="_blank" rel="noopener noreferrer"><code>rss/<wbr>type/<wbr>url.xml</code></a></td><td class="d-none d-lg-table-cell">watch new URLs in a reader</td></tr>
 									<tr><td><b>MCP</b></td><td><a href="../agents/" class="text-decoration-none">mcp.tweetfeed.live</a></td><td class="d-none d-lg-table-cell">live lookups from AI agents / Claude</td></tr>
 								</tbody>
 							</table>
 						</div>
 						<ul style="margin-bottom:0; padding-left:1.4rem; font-family:'Rubik',sans-serif; color:var(--tf-fg-737373); font-size:14px; line-height:1.7;">
 							<li>Load into your web gateway or mail filter as a blocklist.</li>
+							<li>Ready-made <a href="https://api.tweetfeed.live/v1/blocklist/urls.txt" target="_blank" rel="noopener noreferrer">urls.txt</a> list.</li>
 							<li>Check VirusTotal or a sandbox first: OSINT has false positives.</li>
 						</ul>
 					</div>
