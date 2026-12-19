@@ -571,6 +571,8 @@
 			display: block;
 			margin-top: 0.5rem;
 		}
+		/* Light theme: Bootstrap's .text-muted grey (#858796) was 3.6:1 on white; 4.9:1 now. The dark theme rule wins by specificity. */
+		.tfl-hint.text-muted, .tfe-hint.text-muted { color: #6e707e !important; }
 		.tfe-actions {
 			display: flex;
 			flex-wrap: wrap;
@@ -733,7 +735,7 @@
 				<div id="presentationMobile">
 					<br>
 					<p class="toph1" role="heading" aria-level="1"><i class="fas fa-search" style="font-size: 36px;"></i> IOC Search</p>
-					<p style="font-size: 14px;"><em>Look up one IOC, or browse the last 7 days</em></p>
+					<p style="font-size: 14px;" role="heading" aria-level="2"><em>Look up one IOC, or browse the last 7 days</em></p>
 				</div>
 				<!-- Only mobile -->
 				<div style="font-size: 15px">
