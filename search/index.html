@@ -71,8 +71,8 @@
 	<link href="../vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet">
 	<!-- Custom CSS 0xDanielLopez -->
 	<link href="../css/table.min.css?v=10" rel="stylesheet">
-	<link href="../css/index.min.css?v=81" rel="stylesheet">
-	<link href="../css/tweetfeed.min.css?v=81" rel="stylesheet">
+	<link href="../css/index.min.css?v=83" rel="stylesheet">
+	<link href="../css/tweetfeed.min.css?v=83" rel="stylesheet">
 	<!-- Structured data -->
 	<script type="application/ld+json">
 	{
@@ -976,11 +976,11 @@
 										<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: flex-end;">
 											<div style="display: flex; align-items: center; gap: 0.5rem;">
 												<button class="btn btn-tf btn-sm" data-export="table" type="button"><i class="fas fa-download"></i> Export table</button>
-												<i class="far fa-question-circle fa-sm text-muted" data-toggle="tooltip" data-placement="top" title="File format: [Date]_[Hour]_TweetFeed.csv"></i>
+												<i class="far fa-question-circle fa-sm text-muted" data-toggle="tooltip" data-placement="top" title="Every row that matches your filters, as CSV: date, user, type, value, tags, tweet."></i>
 											</div>
 											<div style="display: flex; align-items: center; gap: 0.5rem;">
 												<button class="btn btn-tf btn-sm" data-export="values" type="button"><i class="fas fa-download"></i> Export values only</button>
-												<i class="far fa-question-circle fa-sm text-muted" data-toggle="tooltip" data-placement="top" title="File format: [Date]_[Hour]_TweetFeed.csv"></i>
+												<i class="far fa-question-circle fa-sm text-muted" data-toggle="tooltip" data-placement="top" title="Only the Value column, one IOC per line. Follows your filters."></i>
 											</div>
 										</div>
 									</div>
@@ -1341,72 +1341,34 @@
 	}) });
 	</script>
 	<script>
-	function exportTableToCSV(filename) {
-		var csv = [];
-		// Scoped to #dataTableFull (the week table) - a page-wide "table tr"
-		// selector would also scrape #feedExplorerTable rows once the Feed
-		// explorer card below has results loaded.
-		var rows = document.querySelectorAll("#dataTableFull tr");
-		for (var i = 2; i < rows.length; i++) {
-			var row = [],
-				cols = rows[i].querySelectorAll("td, th");
-			for (var j = 0; j < cols.length - 1; j++)
-				if (j <= 4) {
-					row.push(cols[j].innerText);
-				} else {
-					row.push(cols[j].querySelector("a").getAttribute("href"));
-				}
-			csv.push(row.join(","));
-		}
+	// Both exports read the week DataTable (#dataTableFull), not the DOM. With
+	// deferRender only the rows of the visible page have a <tr>, so scraping
+	// "#dataTableFull tr" exported 10 rows of ~1,800 and joined the fields with
+	// bare commas (2026-12-19). Now every row that matches the current filters
+	// goes out, in the order shown. The rows of this table are the raw week.csv
+	// fields (the HTML comes from columns[].render), and the Feed explorer
+	// below has its own export.
+	function exportRows() {
+		if (!window.jQuery || !$.fn.dataTable || !$.fn.dataTable.isDataTable('#dataTableFull')) return [];
+		return $('#dataTableFull').DataTable().rows({ search: 'applied', order: 'applied' }).data().toArray();
+	}
 
-		// Download CSV file
-		var dateNowUTC = new Date(Date.now());
-		let d = new Date(Date.now());
-		let day = d.getDate();
-		let month = (d.getMonth() + 1);
-		let h = addZero(d.getHours());
-		let m = addZero(d.getMinutes());
-		let s = addZero(d.getSeconds());
-		let time = h + "" + m + "" + s;
-		if (day < 10) {
-			day = '0' + day;
-		}
-		if (month < 10) {
-			month = '0' + month;
-		}
-		var dateNow = [dateNowUTC.getFullYear(), month, day].join('');
-		downloadCSV(csv.join("\n"), dateNow + "_" + time + "_" + filename);
+	// [Date]_[Hour] in the visitor's local time, as before: 20261219_181530.
+	function exportStamp() {
+		var d = new Date();
+		function p(n) { return (n < 10 ? '0' : '') + n; }
+		return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+	}
+
+	function exportTableToCSV(filename) {
+		// date, user, type, value, tags, tweet. TweetFeed.downloadCSV quotes a
+		// field that has a comma, a quote or a line break (RFC 4180).
+		TweetFeed.downloadCSV(exportStamp() + '_' + filename, exportRows().map(function (r) { return r.slice(0, 6); }));
 	}
 
 	function exportValuesToCSV(filename) {
-		var csv = [];
-		// Scoped to #dataTableFull - see comment in exportTableToCSV above.
-		var rows = document.querySelectorAll("#dataTableFull tr");
-		for (var i = 2; i < rows.length; i++) {
-			var row = [];
-			var cols = rows[i].querySelectorAll("td, th");
-			var value = cols[3].innerText.replace(/\s+/g, '');
-
-			csv.push(value);
-		}
-
-		// Download CSV file
-		var dateNowUTC = new Date(Date.now());
-		let d = new Date(Date.now());
-		let day = d.getDate();
-		let month = (d.getMonth() + 1);
-		let h = addZero(d.getHours());
-		let m = addZero(d.getMinutes());
-		let s = addZero(d.getSeconds());
-		let time = h + "" + m + "" + s;
-		if (day < 10) {
-			day = '0' + day;
-		}
-		if (month < 10) {
-			month = '0' + month;
-		}
-		var dateNow = [dateNowUTC.getFullYear(), month, day].join('');
-		downloadCSV(csv.join("\n"), dateNow + "_" + time + "_" + filename);
+		// One value per line and never quoted: this file is pasted into blocklists.
+		downloadCSV(exportRows().map(function (r) { return r[3]; }).join('\n'), exportStamp() + '_' + filename);
 	}
 
 	// Delegated - the repo forbids inline click handlers. Deliberately plain
