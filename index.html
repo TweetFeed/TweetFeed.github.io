@@ -706,7 +706,16 @@
 				url: TweetFeed.dataUrl('today.csv'),
 				success: function(response) {
 					var data = csvJSON(response);
-					if (data.length < 2) return;
+					// today.csv restarts at 00:00 UTC. With no complete row yet, say so in the table
+					// instead of leaving yesterday's rows or the DataTables default text.
+					if (!data.length || data[0].length < 6) {
+						showTableNote('No IOCs yet today (UTC). See the <a href="search/">last 7 days</a>.', true);
+						countTypes('.today', []);
+						$("#lastDateToday").hide();
+						$("#loadingToday").hide();
+						olddate = '';
+						return;
+					}
 					var last_date = data[data.length - 1][0];
 					var first_date = data[0][0];
 					var date1 = formatDateLong(last_date);
@@ -789,11 +798,22 @@
 				},
 				error: function(xhr, status, err) {
 					console.error('[TweetFeed] loadData failed:', status, err);
+					// The message below sits in a desktop-only header: with an empty table, say it
+					// in the table too, so a phone does not show a blank table with no reason.
+					if (!table.rows().count()) showTableNote('Could not load the feed. Retrying every minute.', false);
 					$("#loadingToday").html('<p class="text-danger" style="padding:1em;">⚠️ Could not load data from GitHub. Retrying next cycle...</p>');
 				},
 				cache: false
 			});
 			init = 0;
+		}
+
+		// One line inside the table for the two states that used to be silent: an empty
+		// day and a failed download. The HTML is fixed text, never feed data.
+		function showTableNote(html, dropRows) {
+			table.settings()[0].oLanguage.sEmptyTable = html;
+			if (dropRows && table.rows().count()) table.rows().remove();
+			table.draw(false);
 		}
 
 		// Turns one today.csv row [date, user, type, value, tags, tweet_url] into
