@@ -726,20 +726,39 @@
 
 					if (loaddatacall> 0) {
 
-						for (var i = Math.max(0, data.length - 20); i < data.length; i++) {
-							if (olddate < data[i][0]) {
+						// Reconcile the table with the whole file. The old pass read only the last 20
+						// rows and took timestamps strictly after the previous one, so a burst of more
+						// than 20 IOCs, or a row that shares the last timestamp, never showed up.
+						// Rows that left the file go too (00:00 UTC reset, cleaned false positives).
+						var rowKey = function(raw) { return raw.slice(0, 6).join('\u0001'); };
+						var inFile = new Set();
+						for (var i = 0; i < data.length; i++) inFile.add(rowKey(data[i]));
+						var shown = table.rows().data().toArray();
+						var shownIdx = table.rows().indexes().toArray();
+						var inTable = new Set();
+						var gone = [];
+						for (var s = 0; s < shown.length; s++) {
+							var shownKey = rowKey(shown[s].raw);
+							if (inFile.has(shownKey)) inTable.add(shownKey); else gone.push(shownIdx[s]);
+						}
+						var fresh = [];
+						for (var j = 0; j < data.length; j++) {
+							if (!inTable.has(rowKey(data[j]))) fresh.push(data[j]);
+						}
 
-								var type = data[i][2];
-								decorateRow(data[i]);
-
-								var node = table.row.add(data[i]).draw().node();
-								$(node).addClass('highlight');
-								$(node).addClass('newRow');
-								$(node).addClass(type);
-
-								flag_new = 1;
-							}
-
+						if (fresh.length || gone.length) {
+							// The redraw detaches every row: give the keyboard focus back after it.
+							var active = document.activeElement;
+							var hadFocus = !!active && $.contains(table.table().body(), active);
+							if (gone.length) table.rows(gone).remove();
+							for (var f = 0; f < fresh.length; f++) decorateRow(fresh[f]);
+							var addedRows = table.rows.add(fresh);
+							// draw(false) keeps the page the reader is on; a plain draw() sent them to page 1.
+							table.draw(false);
+							// deferRender: a row outside the visible page has no <tr> yet, so .nodes() has holes.
+							$(addedRows.nodes().toArray().filter(Boolean)).addClass('highlight newRow');
+							if (hadFocus && document.contains(active)) active.focus({ preventScroll: true });
+							if (fresh.length) flag_new = 1;
 						}
 
 						if (flag_new && init == 0) {

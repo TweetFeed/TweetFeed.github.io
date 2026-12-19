@@ -1258,24 +1258,40 @@
 
 					if (loaddatacall> 0) {
 
-						// Rows go in raw; js/demo/datatables-full.js renders the User/Value/X/VT
-						// cells when a row is drawn. ONE add + draw for all new rows, not a draw per row.
-						var newRows = [];
-						for (var i = Math.max(0, data.length - 20); i < data.length; i++) {
-							if (olddate < data[i][0]) {
-								newRows.push(data[i]);
-								flag_new = 1;
-							}
+						// Rows go in raw; js/demo/datatables-full.js renders the User/Value/X/VT cells and
+						// the type tint (createdRow) when a row is drawn. ONE add + draw per cycle.
+						// Reconcile the table with the whole file. The old pass read only the last 20
+						// rows and took timestamps strictly after the previous one, so a burst of more
+						// than 20 IOCs, or a row that shares the last timestamp, never showed up.
+						// Rows that left the file go too (00:00 UTC reset, cleaned false positives).
+						var rowKey = function(raw) { return raw.slice(0, 6).join('\u0001'); };
+						var inFile = new Set();
+						for (var i = 0; i < data.length; i++) inFile.add(rowKey(data[i]));
+						var shown = table.rows().data().toArray();
+						var shownIdx = table.rows().indexes().toArray();
+						var inTable = new Set();
+						var gone = [];
+						for (var s = 0; s < shown.length; s++) {
+							var shownKey = rowKey(shown[s]);
+							if (inFile.has(shownKey)) inTable.add(shownKey); else gone.push(shownIdx[s]);
+						}
+						var fresh = [];
+						for (var j = 0; j < data.length; j++) {
+							if (!inTable.has(rowKey(data[j]))) fresh.push(data[j]);
 						}
 
-						if (newRows.length) {
-							// rows.add returns an API over the new rows. Under deferRender .nodes() holds
-							// undefined for rows that are not on the current page: filter those out, as
-							// jQuery stops (or throws) at the first hole. The type tint comes from
-							// createdRow in js/demo/datatables-full.js.
-							var addedRows = table.rows.add(newRows);
-							table.draw();
+						if (fresh.length || gone.length) {
+							// The redraw detaches every row: give the keyboard focus back after it.
+							var active = document.activeElement;
+							var hadFocus = !!active && $.contains(table.table().body(), active);
+							if (gone.length) table.rows(gone).remove();
+							var addedRows = table.rows.add(fresh);
+							// draw(false) keeps the page the reader is on; a plain draw() sent them to page 1.
+							table.draw(false);
+							// deferRender: a row outside the visible page has no <tr> yet, so .nodes() has holes.
 							$(addedRows.nodes().toArray().filter(Boolean)).addClass('highlight newRow');
+							if (hadFocus && document.contains(active)) active.focus({ preventScroll: true });
+							if (fresh.length) flag_new = 1;
 						}
 
 						if (flag_new && init == 0) {
