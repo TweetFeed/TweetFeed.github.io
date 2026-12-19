@@ -41,7 +41,7 @@ $(document).ready(function() {
         var title = $(this).text();
         // Icon-only columns (X, VirusTotal) have no text: a filter box there filters nothing.
         if ( !title.trim() ) { $(this).empty(); return; }
-        $(this).html( '<input type="text" placeholder="'+title+'" />' );
+        $(this).html( '<input type="text" placeholder="'+title+'" aria-label="Filter by '+title.trim()+'" />' );
  
         $( 'input', this ).on( 'keyup change', function () {
             if ( table.column(i).search() !== this.value ) {

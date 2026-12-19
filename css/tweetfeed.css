@@ -2659,3 +2659,9 @@ a.tf-social:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offs
 	.tf-mp-util { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
 	.tf-mpanel a.tf-mp-docs { display: flex; align-items: center; justify-content: center; gap: 6px; height: 46px; border: 1px solid var(--tf-bd-000); border-radius: 4px; font-size: 16px; }
 }
+
+/* Keyboard focus ring for content links and index chips (WCAG 2.4.7); they had none.
+   :where() keeps the specificity at one class, so the rings that already exist
+   (.tf-action, .tf-integration, .tf-live, the shell) still win. A mouse click shows nothing. */
+:where(#content) a:focus-visible,
+.page-toc-chip:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offset: 2px; }

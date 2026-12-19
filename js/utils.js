@@ -706,3 +706,19 @@
     };
   }
 })(window);
+
+// Escape closes the phone menu and gives the focus back to its button.
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  var panel = document.getElementById('tf-mpanel');
+  if (!panel || !panel.classList.contains('show')) return;
+  var burger = document.querySelector('.tf-nav-burger[data-target="#tf-mpanel"]');
+  if (window.jQuery && window.jQuery.fn.collapse) window.jQuery(panel).collapse('hide');
+  else { panel.classList.remove('show'); if (burger) burger.setAttribute('aria-expanded', 'false'); }
+  if (burger) burger.focus();
+});
+
+// Reduced motion: jQuery fades and slides (card and new-row animations) jump to their end state.
+if (window.jQuery && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  window.jQuery.fx.off = true;
+}
