@@ -39,8 +39,9 @@ $(document).ready(function() {
     $('#dataTableFull thead tr').clone(true).appendTo( '#dataTableFull thead' );
     $('#dataTableFull thead tr:eq(1) th').each( function (i) {
         var title = $(this).text();
-        // Icon-only columns (X, VirusTotal) have no text: a filter box there filters nothing.
-        if ( !title.trim() ) { $(this).empty(); return; }
+        // Icon-only columns (X, VirusTotal): no filter box, it would filter nothing. X carries
+        // a sr-only name ('Tweet') for screen readers, so it is marked with data-tf-nofilter.
+        if ( !title.trim() || this.hasAttribute('data-tf-nofilter') ) { $(this).empty(); return; }
         $(this).html( '<input type="text" placeholder="'+title+'" aria-label="Filter by '+title.trim()+'" />' );
  
         $( 'input', this ).on( 'keyup change', function () {
