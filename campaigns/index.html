@@ -61,8 +61,8 @@
 	<link rel="preload" href="../vendor/fontawesome/css/all.min.css?v=1" as="style" onload="this.onload=null;this.rel='stylesheet'">
 	<noscript><link href="../vendor/fontawesome/css/all.min.css?v=1" rel="stylesheet"></noscript>
 	<link href="../css/sb-admin-2.min.css" rel="stylesheet">
-	<link href="../css/index.min.css?v=86" rel="stylesheet">
-	<link href="../css/tweetfeed.min.css?v=86" rel="stylesheet">
+	<link href="../css/index.min.css?v=87" rel="stylesheet">
+	<link href="../css/tweetfeed.min.css?v=87" rel="stylesheet">
 	<script type="application/ld+json">
 	{
 		"@context": "https://schema.org",
@@ -1030,8 +1030,10 @@
 			.tfc-ioc-value { overflow-wrap: anywhere; }
 		}
 		@media (max-width: 575.98px) {
-			.tfc-ioc-line { flex-wrap: wrap; min-height: 32px; }
-			.tfc-ioc-value { flex-basis: 100%; order: 2; }
+			/* UX 19-12 r2-2-8, maqueta B elegida 20-12: a separator per IOC and the type badge on the
+			   same line as its value (the badge sat 2 px under the previous row's icons). */
+			.tfc-ioc-line { flex-wrap: wrap; min-height: 32px; row-gap: 2px; padding: 6px 4px; border-bottom: 1px solid var(--tf-bd-c9c9c9); }
+			.tfc-ioc-value { flex: 1 1 calc(100% - 90px); order: 1; }
 			.tfc-ioc-mark { order: 3; margin-left: 0; }
 			.tfc-ioc-line .tf-copy, .tfc-ioc-line .tfc-ioc-link, .tfc-ioc-line .tf-action { order: 4; }
 			.tfc-ioc-find { flex-basis: 100%; }
@@ -1649,7 +1651,7 @@
 	</div>
 	<script defer src="../vendor/jquery/jquery.min.js"></script>
 	<script defer src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-	<script defer src="../js/utils.js?v=15"></script>
+	<script defer src="../js/utils.js?v=16"></script>
 	<!-- Page level custom script: fetches the live production campaigns API
 	     directly (NOT TweetFeed.dataUrl(), which resolves to this repo's own data
 	     repo CSVs - this endpoint is a separate, already-live prod service). -->

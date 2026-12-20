@@ -257,6 +257,38 @@
     if (focusRetry) $t.find('.tf-retry').first().trigger('focus');
   }
 
+  // ─── Details on phones (UX 19-12 tema 2, maqueta B elegida 20-12) ────────────
+  // Every tf-live-table row (home, /search/ week table, Feed explorer) gets a
+  // Details button next to the researcher; css/table.css shows it below 576px
+  // and, on tr.tf-open, the date, type, tags and VirusTotal cells it hides.
+  function addDetailButtons(table) {
+    var rows = table.tBodies[0] ? table.tBodies[0].rows : [];
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      if (tr.cells.length < 7 || !tr.cells[1] || tr.cells[1].querySelector('.tf-det-btn')) continue;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tf-det-btn';
+      var open = tr.classList.contains('tf-open');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.innerHTML = 'Details <i class="fas fa-angle-down tf-det-closed" aria-hidden="true"></i><i class="fas fa-angle-up tf-det-opened" aria-hidden="true"></i>';
+      tr.cells[1].appendChild(b);
+    }
+  }
+  document.addEventListener('click', function(e) {
+    var b = e.target.closest && e.target.closest('.tf-det-btn');
+    if (!b) return;
+    var tr = b.closest('tr');
+    var open = !tr.classList.contains('tf-open');
+    tr.classList.toggle('tf-open', open);
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('DOMContentLoaded', function() {
+    if (!window.jQuery) return;
+    jQuery(document).on('draw.dt', 'table.tf-live-table', function() { addDetailButtons(this); });
+    jQuery('table.tf-live-table').each(function() { addDetailButtons(this); });
+  });
+
   // ─── AJAX wrapper with error handling ──────────────────────────────────────
   // Shows the load error (with Retry) in options.errorTarget on failure.
   function safeGet(url, options, isRetry) {

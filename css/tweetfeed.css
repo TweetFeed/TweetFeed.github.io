@@ -514,6 +514,18 @@ hr.divider {
 	line-height: 1;
 }
 .code-block .tf-copy.code-copy:hover { color: var(--tf-fg-000); background: var(--tf-bg-fff); }
+/* UX 19-12 r2-3-5, maqueta A elegida 20-12: on phones the copy button covered the first line
+   of the command (19 of 33 blocks on /hunt/). It gets its own strip on top, with the language. */
+@media (max-width: 575.98px) {
+	.code-block:has(.code-copy) { padding-top: 2.3rem; }
+	.code-block .tf-copy.code-copy { top: .35rem; }
+	.code-block:has(.code-copy)::before { position: absolute; left: 1rem; top: .6rem; font: 12px/1 'Rubik', sans-serif; color: var(--tf-fg-555); }
+	.code-block:has(> code.language-bash)::before { content: "bash"; }
+	.code-block:has(> code.language-json)::before { content: "json"; }
+	.code-block:has(> code.language-yaml)::before { content: "yaml"; }
+	.code-block:has(> code.language-sql)::before { content: "sql"; }
+	.code-block:has(> code.language-ini)::before { content: "ini"; }
+}
 
 /* highlight.js repaints its own box INSIDE ours. The default theme ships
    `.hljs{background:#f0f0f0;color:#444}` plus `pre code.hljs{display:block;
@@ -1402,6 +1414,28 @@ button.btn.btn-tf {
 }
 .tf-live:hover { background: var(--tf-bg-f8f9fa); }
 .tf-live:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offset: 2px; }
+/* UX 19-12 tema 1, maqueta A elegida 20-12: the home table header in one row (was ~200 px in
+   three blocks). The loading/error slot floats over the counters so it never moves the row. */
+.tf-hh { position: relative; display: flex; align-items: center; gap: 18px; min-height: 48px; font-family: 'Rubik', sans-serif; }
+.tf-hh .tf-live { flex: none; }
+.tf-hh-src { font-size: 14px; color: var(--tf-fg-1c1c1c); }
+.tf-hh-src b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tf-hh-cnt { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-left: auto; font-size: 14px; color: var(--tf-fg-1c1c1c); }
+.tf-hh-cnt b { font-size: 17px; font-weight: 600; margin: 0 3px; font-variant-numeric: tabular-nums; }
+.tf-hh #loadingToday { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); min-height: 0; display: flex; align-items: center; background: var(--tf-bg-f8f9fc, #f8f9fc); z-index: 1; }
+.tf-hh #loadingToday p { margin: 0; padding: 0 1em !important; }
+:root[data-site-theme="dark"] .tf-hh #loadingToday { background: var(--tf-surface-2); }
+.tf-hh-exp { position: relative; flex: none; }
+.tf-hh-exp > summary { list-style: none; cursor: pointer; }
+.tf-hh-exp > summary::-webkit-details-marker { display: none; }
+.tf-exp-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 280px; background: var(--tf-bg-fff); border: 1px solid var(--tf-bd-000); border-radius: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); }
+.tf-exp-menu button { display: block; width: 100%; text-align: left; padding: 8px 12px; border: 0; background: none; color: var(--tf-fg-1c1c1c); font: 14px 'Rubik', sans-serif; cursor: pointer; }
+.tf-exp-menu button + button { border-top: 1px solid var(--tf-bd-c9c9c9); }
+.tf-exp-menu button:hover, .tf-exp-menu button:focus-visible { background: var(--tf-bg-f2f2f2); }
+.tf-exp-menu button:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offset: -2px; }
+.tf-exp-menu small { display: block; color: var(--tf-fg-4b5563); }
+.tf-upd-m { text-align: center; font: 13.5px 'Rubik', sans-serif; color: var(--tf-fg-1c1c1c); margin-top: 4px; }
+.tf-upd-m b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .tf-live-dot {
 	width: 9px;
 	height: 9px;
@@ -2513,7 +2547,9 @@ a.tf-social:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offs
 
 /* (5) Site components whose colours are not tokens */
 /* Dark logos / favicons on dark: a light plate, dark mode only. */
-:root[data-site-theme="dark"] .tf-integration img { background: #f8fafc; border-radius: 4px; padding: 3px 6px; }
+/* UX 19-12 r2-3-4, maqueta B elegida 20-12: one light silhouette per logo instead of four white
+   plates of different sizes. The logo files are transparent, so the filter keeps their shape. */
+:root[data-site-theme="dark"] .tf-integration img { filter: grayscale(1) brightness(0) invert(1); opacity: .88; }
 :root[data-site-theme="dark"] .tf-foot-brand img,
 :root[data-site-theme="dark"] .navbar-brand img { background: transparent; }
 :root[data-site-theme="dark"] .code-block .tf-copy.code-copy { color: var(--tf-text-body); }

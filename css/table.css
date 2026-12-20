@@ -463,6 +463,32 @@ input {
 .card-body.tf-table-drawn:has(#dataTableFull td.dataTables_empty) { min-height: 0; }
 .card-body.tf-table-drawn .dataTables_wrapper:has(td.dataTables_empty) > .row:has(.dataTables_info) { visibility: visible; }
 
+/* UX 19-12 tablas-5 (20-12): Value starts at the left edge of its column in the classic IOC
+   tables, so long values line up and truncation hides the tail, not both ends. */
+.tf-live-table tbody td:nth-child(4), .tf-live-table thead tr:first-child th:nth-child(4) { text-align: left; }
+
+/* UX 19-12 tema 2, maqueta B elegida 20-12: on phones the stacked row hides date, type, tags and
+   VirusTotal (Bootstrap d-none below lg). js/utils.js adds a Details button to each row; it
+   shows those cells under the row, each with its label. The X link also shows on /search/
+   (week table and Feed explorer hid it below lg). */
+.tf-det-btn { display: none; }
+@media (max-width: 575.98px) {
+  .tf-live-table tbody td:nth-child(2) { display: flex; align-items: center; gap: 8px; }
+  .tf-det-btn { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 34px; padding: 0 10px; border: 1px solid var(--tf-bd-000, #000); border-radius: 4px; background: rgba(255, 255, 255, .65); background: color-mix(in srgb, var(--tf-bg-fff, #fff) 65%, transparent); color: var(--tf-fg-1c1c1c, #000); font: 13px 'Rubik', sans-serif; }
+  .tf-det-btn:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offset: 2px; }
+  .tf-det-btn[aria-expanded="true"] .tf-det-closed, .tf-det-btn[aria-expanded="false"] .tf-det-opened { display: none; }
+  .tf-live-table tbody td.d-none:nth-child(6) { display: block !important; }
+  .tf-live-table tbody tr.tf-open td.d-none:nth-child(1),
+  .tf-live-table tbody tr.tf-open td.d-none:nth-child(3),
+  .tf-live-table tbody tr.tf-open td.d-none:nth-child(5),
+  .tf-live-table tbody tr.tf-open td.d-none:nth-child(7) { display: grid !important; grid-template-columns: 6.5em minmax(0, 1fr); grid-column: 1 / -1; align-items: center; font: 13px/1.35 'Rubik', sans-serif; color: var(--tf-fg-1c1c1c, #111); word-break: break-word !important; }
+  .tf-live-table tbody tr.tf-open td:nth-child(1)::before { content: 'Date'; font-weight: 600; }
+  .tf-live-table tbody tr.tf-open td:nth-child(3)::before { content: 'Type'; font-weight: 600; }
+  .tf-live-table tbody tr.tf-open td:nth-child(5)::before { content: 'Tags'; font-weight: 600; }
+  .tf-live-table tbody tr.tf-open td:nth-child(7)::before { content: 'VirusTotal'; font-weight: 600; }
+  .tf-live-table tbody tr.tf-open td:nth-child(7) > * { justify-self: start; }
+}
+
 /* wbrIoc() break points are for the stacked phone rows only: Blink honours
    <wbr> even under white-space:nowrap, so on tablets and desktop the one-line
    ellipsis cells would wrap at every dot and slash. */

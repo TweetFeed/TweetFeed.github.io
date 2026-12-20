@@ -70,9 +70,9 @@
 	<!-- Custom styles for this page -->
 	<!-- vendor/datatables/dataTables.bootstrap4.min.css removed: dashboard has zero .DataTable( calls and no #dataTable element (confirmed by grep) -->
 	<!-- Custom CSS 0xDanielLopez -->
-	<!-- <link href="../css/table.min.css?v=11" rel="stylesheet"> THIS IS NOT NEEDED ON DASHBOARDS (PROBLEM WITH THE INPUTS)-->
-	<link href="../css/index.min.css?v=86" rel="stylesheet">
-	<link href="../css/tweetfeed.min.css?v=86" rel="stylesheet">
+	<!-- <link href="../css/table.min.css?v=12" rel="stylesheet"> THIS IS NOT NEEDED ON DASHBOARDS (PROBLEM WITH THE INPUTS)-->
+	<link href="../css/index.min.css?v=87" rel="stylesheet">
+	<link href="../css/tweetfeed.min.css?v=87" rel="stylesheet">
 	<!-- css/fonts.css deleted 2026-08-22: both inlined rules were dead (label{} matched 0 elements on this page, span[id^='check'] matched 0 elements site-wide) -->
 	<!-- Structured data -->
 	<script type="application/ld+json">
@@ -310,7 +310,28 @@
 		.tfd-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:12px; }
 		/* tfdBuildGrid makes no more columns than tweets; the cap keeps a lone tweet from stretching. */
 		@media (min-width:768px) { .tfd-col { max-width:420px; } }
-		.tfd-cell > .twitter-tweet-rendered, .tfd-cell > iframe { width:100% !important; }
+		/* UX 19-12 codex-2: renderTweet() clears its target, so the embed lives in .tfd-embed and the IOC list sits beside it in the cell. */
+		.tfd-embed > .twitter-tweet-rendered, .tfd-embed > iframe { width:100% !important; }
+		/* UX 19-12 r2-2-2, r2-2-9 (maqueta A elegida 20-12): IOCs of each tweet under its embed. */
+		.tfd-iocs { border:1px solid #cfd9de; border-radius:10px; background:var(--tf-bg-fff); margin-top:6px;
+			font:13px 'Rubik',sans-serif; color:var(--tf-fg-1c1c1c); }
+		:root[data-site-theme="dark"] .tfd-iocs { border-color:var(--tf-border); }
+		.tfd-iocs > summary { padding:7px 10px; cursor:pointer; }
+		.tfd-iocs > summary:focus-visible { outline:2px solid var(--tf-ol-3a6f96); outline-offset:-2px; border-radius:10px; }
+		.tfd-iocs-sub { display:block; margin-top:2px; color:var(--tf-fg-737373); font-size:12px; }
+		.tfd-iocs-list { list-style:none; margin:0; padding:2px 10px 8px; }
+		.tfd-ioc { display:flex; align-items:flex-start; gap:6px; padding:3px 0; }
+		.tfd-ioc-off { opacity:.45; }
+		.tfd-ioc-type { flex:0 0 auto; min-width:52px; text-align:center; padding:0 5px; border:1px solid var(--tf-bd-000);
+			border-radius:3px; color:var(--tf-fg-000); font-size:11px; font-weight:600; line-height:1.6; }
+		.tfd-t-url { background:var(--tf-bg-c8f6fd); }
+		.tfd-t-domain { background:var(--tf-bg-a0dde6); }
+		.tfd-t-ip { background:var(--tf-bg-34e3a4); }
+		.tfd-t-sha256 { background:var(--tf-bg-ffc591); }
+		.tfd-t-md5 { background:var(--tf-bg-ffcc99); }
+		.tfd-ioc code { flex:1 1 auto; min-width:0; font-family:SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace;
+			font-size:12px; color:inherit; overflow-wrap:anywhere; }
+		.tfd-ioc .tf-copy { flex:0 0 auto; margin-top:3px; cursor:pointer; }
 
 		@media (max-width:575.98px) { .tfd-types { grid-template-columns:repeat(2,1fr); }
 			.tfd-type:nth-child(2n) { border-left:1px solid var(--tf-bd-000); }
@@ -626,7 +647,7 @@
 	<!-- vendor/datatables/*.js + js/demo/datatables-demo.js removed: dashboard has zero .DataTable( calls and no #dataTable element (confirmed by grep) -->
 	<!-- TweetFeed shared utilities -->
 	<script defer src="../js/config.js"></script>
-	<script defer src="../js/utils.js?v=15"></script>
+	<script defer src="../js/utils.js?v=16"></script>
 	<!-- Page level custom scripts -->
 	<script>
 	// Tweet rendering queue: loadData() may run before platform widgets.js
@@ -1051,6 +1072,11 @@
 
 			var tfdCurCols = null;
 			var tfdLastLines = [];
+			// UX 19-12 r2-2-2: per tweet, ALL its IOCs of the day (statusId -> {iocs, added, addedMs}) and the
+			// values that pass the current filters (statusId -> {value: true}). Read by tfdSetupCell on every rebuild.
+			var tfdDayIocs = {};
+			var tfdMatchVals = {};
+			var tfdFilterActive = false;
 			// IntersectionObservers created for the current grid's cells (one per
 			// not-yet-rendered tweet). Torn down at the top of every rebuild so a
 			// cell that never scrolled into view can't fire renderTweet() into a
@@ -1070,10 +1096,58 @@
 			// this, tfdBuildGrid used to call renderTweet() for every tweet in the
 			// window at once, so widgets.js created every iframe on initial load
 			// (PSI mobile perf 40, ~1.2-1.5 MB / ~2.5 s of third-party script).
-			function tfdSetupCell(statusId, cell) {
-				cell.appendChild(__tfBuildSkeleton());
-				var obs = TweetFeed.lazyInViewport(cell, function() {
-					renderTweet(statusId, cell);
+			// Tweet post time from the snowflake of its status id; null when BigInt is missing or the id is odd.
+			function tfdTweetMs(statusId) {
+				if (typeof BigInt !== 'function' || !/^[0-9]{1,20}$/.test(statusId)) return null;
+				try {
+					// BigInt() calls, not 22n literals: a literal is a syntax error in old engines and would kill the whole script.
+					return Number((BigInt(statusId) >> BigInt(22)) + BigInt('1288834974657'));
+				} catch (e) { return null; }
+			}
+
+			// UX 19-12 r2-2-2, r2-2-9 (maqueta A elegida 20-12): collapsible list of the IOCs of one tweet.
+			// Values and types come from the CSV: every one goes through escapeHtml before innerHTML.
+			function tfdBuildIocs(statusId, open) {
+				var info = tfdDayIocs[statusId];
+				if (!info || !info.iocs.length) return null;
+				var esc = window.escapeHtml;
+				var match = tfdMatchVals[statusId] || {};
+				var hit = [], miss = [];
+				info.iocs.forEach(function(x) { (match[x.value] ? hit : miss).push(x); });
+				var n = info.iocs.length;
+				var head = '<b>' + n + ' IOC' + (n === 1 ? '' : 's') + '</b> \u00b7 added ' + esc(info.added) + ' UTC';
+				var posted = tfdTweetMs(statusId);
+				if (posted !== null && info.addedMs - posted > 86400000) {
+					head += ' \u00b7 tweet from ' + esc(new Date(posted).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }));
+				}
+				var partial = tfdFilterActive && hit.length < n;
+				if (partial) head += '<span class="tfd-iocs-sub">' + hit.length + ' of ' + n + ' match your filter</span>';
+				var html = '<summary>' + head + '</summary><ul class="tfd-iocs-list">';
+				hit.concat(miss).forEach(function(x) {
+					var off = partial && !match[x.value];
+					var known = /^(url|domain|ip|sha256|md5)$/.test(x.type) ? ' tfd-t-' + x.type : '';
+					html += '<li class="tfd-ioc' + (off ? ' tfd-ioc-off' : '') + '">' +
+						'<span class="tfd-ioc-type' + known + '">' + esc(x.type) + '</span>' +
+						'<code>' + esc(x.value) + '</code>' +
+						'<i class="tf-copy far fa-copy" data-copy="' + esc(x.value) + '" role="button" tabindex="0" aria-label="Copy IOC value"></i></li>';
+				});
+				var d = document.createElement('details');
+				d.className = 'tfd-iocs';
+				if (open) d.open = true;
+				d.innerHTML = html + '</ul>';
+				return d;
+			}
+
+			function tfdSetupCell(statusId, cell, idx) {
+				// renderTweet() empties its target, so the embed gets its own box and the IOC list stays outside it.
+				var embed = document.createElement('div');
+				embed.className = 'tfd-embed';
+				cell.appendChild(embed);
+				embed.appendChild(__tfBuildSkeleton());
+				var iocs = tfdBuildIocs(statusId, idx < 2);
+				if (iocs) cell.appendChild(iocs);
+				var obs = TweetFeed.lazyInViewport(embed, function() {
+					renderTweet(statusId, embed);
 				}, window.innerWidth < 768 ? '200px' : '600px');
 				if (obs) tfdGridObservers.push(obs);
 			}
@@ -1099,7 +1173,7 @@
 					cell.className = 'tfd-cell';
 					cell.id = 'tweet-col-' + statusId;
 					cols[i % nCols].appendChild(cell);
-					tfdSetupCell(statusId, cell);
+					tfdSetupCell(statusId, cell, i);
 				}
 			}
 
@@ -1206,6 +1280,7 @@
 					var typeRows = [];            // rows that pass the tag filter (type cards)
 					var tagRows = [];             // rows that pass the type filter (tag chips)
 					var validRows = 0;            // complete rows in today.csv (0 = the day is empty)
+					var dayIocs = {};             // UX 19-12 r2-2-2: statusId -> every IOC of the day, before filters
 					for (var i = data.length - 1; i >= 0; i--) {
 						var row = data[i];
 						if (!row || row.length < 6) continue;
@@ -1214,6 +1289,11 @@
 						var value = row[3];
 						var tweet_url = row[5];
 						var tags = row[4].trim() === '' ? [] : row[4].trim().split(' ');
+						var sid = tweet_url.split('/').pop();
+						var di = dayIocs[sid] || (dayIocs[sid] = { iocs: [], seen: {}, added: '', addedMs: -1 });
+						if (!di.seen[value]) { di.seen[value] = true; di.iocs.push({ type: type, value: value }); }
+						var addedMs = Date.parse(String(row[0]).replace(' ', 'T') + 'Z');
+						if (!isNaN(addedMs) && addedMs > di.addedMs) { di.addedMs = addedMs; di.added = String(row[0]).slice(11, 16); }
 
 						var isCheckedType = state.types.size === 0 || state.types.has(type);
 						var isCheckedTag;
@@ -1251,6 +1331,16 @@
 					var lines = shownTweets.map(function(u) {
 						var parts = u.split('/');
 						return parts[parts.length - 1];
+					});
+
+					// Set before the grid guard so a later rebuild (resize, theme, embeds unblocked) reads fresh data.
+					tfdDayIocs = dayIocs;
+					tfdFilterActive = state.types.size > 0 || state.tags.size > 0;
+					tfdMatchVals = {};
+					shownTweets.forEach(function(u) {
+						var m = {};
+						valuesByTweet[u].forEach(function(v) { m[v] = true; });
+						tfdMatchVals[u.split('/').pop()] = m;
 					});
 
 					var comp_lines = lines.toString();

@@ -70,9 +70,9 @@
 	<!-- Custom styles for this page -->
 	<link href="vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet">
 	<!-- Custom CSS 0xDanielLopez -->
-	<link href="css/table.min.css?v=11" rel="stylesheet">
-	<link href="css/index.min.css?v=86" rel="stylesheet">
-	<link href="css/tweetfeed.min.css?v=86" rel="stylesheet">
+	<link href="css/table.min.css?v=12" rel="stylesheet">
+	<link href="css/index.min.css?v=87" rel="stylesheet">
+	<link href="css/tweetfeed.min.css?v=87" rel="stylesheet">
 	<style>
 		/* CLS fix: reserve the today-counts row height. countTypes() fills the
 		   empty .row.today with one line of bold counts after the today.csv
@@ -318,6 +318,7 @@
 				<div style="font-size: 15px">
 					<hr class="divider"> <!-- DIVIDER -->
 					<div class="d-flex justify-content-center"><span style="font-size: 14px;">Data from: <em class="tf-ink-link" style="font-size: 14px;"><a href="https://raw.githubusercontent.com/0xDanielLopez/TweetFeed/master/today.csv" target="_blank" rel="noopener noreferrer">today.csv</a></em> <i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="top" title="Starting 00:00 UTC"></i></span></div>
+					<div class="tf-upd-m">Today (UTC) · updated <b class="tf-updated">--:--</b></div>
 					<br>
 					<div class="container" style="text-align: center;">
 						<div class="row h-100 align-items-center">
@@ -383,66 +384,32 @@
 					<!-- Page Heading -->
 					<!-- DataTales Example -->
 					<div class="card shadow mb-4">
-						<div class="card-header py-3 d-none d-lg-block">
-							<!-- Table presentation (custom) -->
-							<div class="container-fluid rounded">
-								<div class="row">
-									<div class="col align-self-center">
-										<button id="liveToggle" class="tf-live" type="button" aria-pressed="true" data-toggle="tooltip" data-placement="bottom" data-trigger="hover" data-original-title="Refreshes every 60 s. Click to pause.">
+						<!-- UX 19-12 tema 1, maqueta A elegida 20-12: one row. #lastDateToday keeps the full From/To
+						     range for screen readers; #loadingToday (spinner, then any load error) floats over the counters. -->
+						<div class="card-header py-2 d-none d-lg-block">
+							<div class="tf-hh">
+								<button id="liveToggle" class="tf-live" type="button" aria-pressed="true" data-toggle="tooltip" data-placement="bottom" data-trigger="hover" data-original-title="Refreshes every 60 s. Click to pause.">
 											<span class="tf-live-dot" aria-hidden="true"></span>
 											<span class="tf-live-label">Live</span>
 										</button>
-									</div>
-									<div class="col-6 align-self-center text-center">
-										<span style="font-size: 14px;">Data from: <em class="tf-ink-link" style="font-size: 14px;"><a href="https://raw.githubusercontent.com/0xDanielLopez/TweetFeed/master/today.csv" target="_blank" rel="noopener noreferrer">today.csv</a></em> <i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="top" title="Starting 00:00 UTC"></i></span>
-										<br><br>
-										<div id="lastDateToday" style="display:none">
-											<span class="card-text" style="font-size:12px;text-align: center;"><em class="lastDateTodayFrom"></em></span>
-											<br>
-											<span class="card-text" style="font-size:12px;text-align: center;"><em class="lastDateTodayTo"></em></span>
-										</div>
-										<div id="loadingToday" class="text-center">
-											<img loading="lazy" src="img/loading.svg" alt="Loading icon" width="40" height="40">
-										</div>
-										<br>
-										<div class="container" style="text-align: center;">
-											<div class="row h-100 align-items-center">
-												<div class="col h-100 d-flex flex-column tf-ink" style="font-size: 14px;font-family: \'Rubik\', sans-serif;">
-													<span><i class="fas fa-link tf-ioc-url"></i> URLs</span>
-												</div>
-												<div class="col h-100 d-flex flex-column tf-ink" style="font-size: 14px;font-family: \'Rubik\', sans-serif;">
-													<span><i class="fas fa-globe tf-ioc-domain"></i> Domains</span>
-												</div>
-												<div class="col h-100 d-flex flex-column tf-ink" style="font-size: 14px;font-family: \'Rubik\', sans-serif;">
-													<span><i class="fas fa-map-marker-alt tf-ioc-ip"></i> IPs</span>
-												</div>
-												<div class="col h-100 d-flex flex-column tf-ink" style="font-size: 14px;font-family: \'Rubik\', sans-serif;">
-													<span><i class="fas fa-file-alt tf-ioc-sha256"></i> SHA256</span>
-												</div>
-												<div class="col h-100 d-flex flex-column tf-ink" style="font-size: 14px;font-family: \'Rubik\', sans-serif;">
-													<span><i class="fas fa-file-alt tf-ioc-md5"></i> MD5</span>
-												</div>
-											</div> <!-- row -->
-											<div class="row today">
-											</div> <!-- row 2 -->
-										</div> <!-- container -->
-									</div>
-									<div class="col align-self-center" style="padding-right: 0;">
-										<div class="row float-right">
-											<span>
-												<button class="btn btn-tf align-middle" data-export="table" type="button"><i class="fas fa-download"></i> Export table</button>
-												<i class="far fa-question-circle fa-sm" data-toggle="tooltip" data-placement="top" title="Every row that matches your filters, as CSV: date, user, type, value, tags, tweet."></i></span>
-										</div> <!-- row 1 (Export table) -->
-										<br><br>
-										<div class="row float-right">
-											<span class="text-right">
-												<button class="btn btn-tf align-middle" data-export="values" type="button"><i class="fas fa-download"></i> Export values only</button>
-												<i class="far fa-question-circle fa-sm" data-toggle="tooltip" data-placement="top" title="Only the Value column, one IOC per line. Follows your filters."></i></span>
-										</div> <!-- row 2 (Export values) -->
-									</div>
+								<span class="tf-hh-src">Data from <em class="tf-ink-link"><a href="https://raw.githubusercontent.com/0xDanielLopez/TweetFeed/master/today.csv" target="_blank" rel="noopener noreferrer">today.csv</a></em> <i class="far fa-question-circle fa-sm align-self-center" data-toggle="tooltip" data-placement="top" title="Starting 00:00 UTC"></i> · updated <b class="tf-updated">--:--</b> UTC</span>
+								<div id="lastDateToday" class="sr-only"><em class="lastDateTodayFrom"></em> <em class="lastDateTodayTo"></em></div>
+								<div id="loadingToday"><img loading="lazy" src="img/loading.svg" alt="Loading icon" width="28" height="28"></div>
+								<div class="tf-hh-cnt">
+									<span><i class="fas fa-link tf-ioc-url"></i><b data-cnt="url">0</b>URLs</span>
+									<span><i class="fas fa-globe tf-ioc-domain"></i><b data-cnt="domain">0</b>Domains</span>
+									<span><i class="fas fa-map-marker-alt tf-ioc-ip"></i><b data-cnt="ip">0</b>IPs</span>
+									<span><i class="fas fa-file-alt tf-ioc-sha256"></i><b data-cnt="sha256">0</b>SHA256</span>
+									<span><i class="fas fa-file-alt tf-ioc-md5"></i><b data-cnt="md5">0</b>MD5</span>
 								</div>
+								<details class="tf-hh-exp">
+									<summary class="btn btn-tf"><i class="fas fa-download"></i> Export <i class="fas fa-angle-down" aria-hidden="true"></i></summary>
+									<div class="tf-exp-menu">
+										<button type="button" data-export="table"><b>Table as CSV</b><small>Every row that matches your filters: date, user, type, value, tags, tweet.</small></button>
+										<button type="button" data-export="values"><b>Values only</b><small>Only the Value column, one IOC per line. Follows your filters.</small></button>
+									</div>
+								</details>
 							</div>
-							<!-- End Table presentation (custom) -->
 						</div>
 						<div class="card-body">
 							<div class="table-responsive table-responsive-sm">
@@ -612,7 +579,7 @@
 	<script defer src="vendor/datatables/dataTables.bootstrap4.min.js"></script>
 	<!-- TweetFeed shared utilities -->
 	<script defer src="js/config.js"></script>
-	<script defer src="js/utils.js?v=15"></script>
+	<script defer src="js/utils.js?v=16"></script>
 	<!-- Page level custom scripts -->
 	<script>
 	document.addEventListener('DOMContentLoaded', function() {
@@ -725,6 +692,7 @@
 						return;
 					}
 					var last_date = data[data.length - 1][0];
+					$('.tf-updated').text(String(last_date).slice(11, 16) || '--:--');
 					var first_date = data[0][0];
 					var date1 = formatDateLong(last_date);
 					var date2 = formatDateLong(first_date);
@@ -877,6 +845,8 @@
 				'<span class="tf-ink" style="font-size: 16px;font-weight: 600;font-family: \'Rubik\', sans-serif;">' + type['md5'] + '</span>' +
 				'</div>'
 			$(className).html(myvar);
+			// Header counters (one-row header, 20-12).
+			$('.tf-hh-cnt [data-cnt]').each(function() { $(this).text(type[$(this).attr('data-cnt')]); });
 
 		}
 	})
@@ -918,9 +888,19 @@
 	// parsing, while vendor/jquery is loaded with `defer` and does not execute
 	// until parsing finishes. Binding with $ here threw "$ is not defined" and
 	// left both export buttons dead (2026-08-22).
+	// Export menu (one-row header, 20-12): a <details>; close it on a click outside or Escape.
+	document.addEventListener('click', function (e) {
+		document.querySelectorAll('details.tf-hh-exp[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+	});
+	document.addEventListener('keydown', function (e) {
+		if (e.key !== 'Escape') return;
+		document.querySelectorAll('details.tf-hh-exp[open]').forEach(function (d) { d.open = false; d.querySelector('summary').focus(); });
+	});
 	document.addEventListener('click', function (e) {
 		var btn = e.target.closest('[data-export]');
 		if (!btn) return;
+		var menu = btn.closest('details');
+		if (menu) menu.open = false;
 		if (btn.getAttribute('data-export') === 'table') {
 			exportTableToCSV('TweetFeed.csv');
 		} else {
