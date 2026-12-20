@@ -195,7 +195,7 @@
 				"name": "Is there a rate limit on the TweetFeed API?",
 				"acceptedAnswer": {
 					"@type": "Answer",
-					"text": "No hard rate limit for normal use. The API runs on Cloudflare Workers with edge caching; the tweetfeed.live zone serves roughly 45,000 requests per day. This is a side project, not an SLA-backed service, so be reasonable."
+					"text": "Burst limit: 50 requests per 10 s per IP. A 429 means wait 10 s. The API runs on Cloudflare Workers with edge caching; the tweetfeed.live zone serves roughly 45,000 requests per day. This is a side project, not an SLA-backed service, so be reasonable."
 				}
 			},
 			{
@@ -1260,7 +1260,7 @@
 					</details>
 					<details>
 						<summary>Is there a rate limit on the TweetFeed API?</summary>
-						<p>No hard rate limit for normal use. The API runs on Cloudflare Workers with edge caching; the tweetfeed.live zone serves roughly 45,000 requests per day. This is a side project, not an SLA-backed service, so be reasonable.</p>
+						<p>Burst limit: 50 requests per 10 s per IP. A 429 means wait 10 s. The API runs on Cloudflare Workers with edge caching; the tweetfeed.live zone serves roughly 45,000 requests per day. This is a side project, not an SLA-backed service, so be reasonable.</p>
 					</details>
 					<details>
 						<summary>How do I avoid re-downloading the whole feed?</summary>

@@ -64,7 +64,7 @@
 
 ## Use policy
 
-- CC0 1.0 Universal (public domain, no attribution required); no authentication; no hard rate limit on read endpoints - be reasonable. [Feedback](https://github.com/0xDanielLopez/TweetFeed/issues/new?template=feedback.yml) via GitHub Issues.
+- CC0 1.0 Universal (public domain, no attribution required); no authentication; burst limit 50 requests per 10 s per IP (a 429 means wait 10 s). [Feedback](https://github.com/0xDanielLopez/TweetFeed/issues/new?template=feedback.yml) via GitHub Issues.
 
 ## More
 
