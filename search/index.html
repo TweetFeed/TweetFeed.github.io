@@ -602,6 +602,7 @@
 			font-family: 'Rubik', sans-serif;
 		}
 		.tfe-permalink:hover { color: var(--tf-fg-000); }
+		.tfe-permalink[aria-disabled="true"] { opacity: .5; cursor: default; pointer-events: none; }
 		.tfe-truncate-notice { margin-top: 0.9rem; }
 	</style>
 	<!-- Page Wrapper -->
@@ -884,8 +885,8 @@
 								</div>
 								<div class="tfe-actions">
 									<button class="btn btn-tf" type="submit" id="feLoadBtn"><i class="fas fa-search"></i> Load</button>
-									<button class="btn btn-tf btn-sm" type="button" id="feExportBtn"><i class="fas fa-download"></i> Export CSV</button>
-									<span class="tf-copy tfe-permalink" id="fePermalink" data-copy="" role="button" tabindex="0" aria-label="Copy permalink to these filters" title="Copy permalink"><i class="fas fa-link"></i> Copy permalink</span>
+									<button class="btn btn-tf btn-sm" type="button" id="feExportBtn" disabled><i class="fas fa-download"></i> Export CSV</button>
+									<span class="tf-copy tfe-permalink" id="fePermalink" data-copy="" role="button" tabindex="-1" aria-disabled="true" aria-label="Copy permalink to these filters" title="Copy permalink"><i class="fas fa-link"></i> Copy permalink</span>
 								</div>
 								<small class="form-text text-muted tfe-hint" id="feIdleHint">Pick a window, then Load.<br>Type, user and tag narrow it. From/To trim it.</small>
 							</form>
@@ -2183,18 +2184,53 @@
 				});
 		}
 
+		// The lookup owns ?q only; the Feed explorer below owns w/type/tag/
+		// user/from/to. A submit adds a history entry (Back returns to the
+		// previous lookup) and keeps the explorer's keys, which the old
+		// replaceState('?q=...') wiped. The deep link on load stays a plain
+		// read (no history write), as chosen 18-07 for the SearchAction.
+		var lastLookup = '';
+		function lookupUrl(raw) {
+			var params = new URLSearchParams(location.search);
+			params.set('q', raw);
+			return location.pathname + '?' + params.toString() + location.hash;
+		}
+
 		$form.on('submit', function(e) {
 			e.preventDefault();
 			var raw = ($input.val() || '').trim();
 			if (!raw) { $input.focus(); return; }
-			history.replaceState(null, '', location.pathname + '?q=' + encodeURIComponent(raw));
+			if (inFlight) return;
+			// Compare the decoded value, not the URL string: a ?q= built with
+			// encodeURIComponent (the /campaigns/ chips) re-serializes differently
+			// and pushed a duplicate entry whose Back step did nothing.
+			if ((new URLSearchParams(location.search).get('q') || '').trim() !== raw) history.pushState(null, '', lookupUrl(raw));
+			lastLookup = raw;
 			runQuery(raw);
+		});
+
+		// Back/Forward: run the lookup of that entry again. A step that only
+		// changes the explorer's keys leaves the lookup alone.
+		window.addEventListener('popstate', function() {
+			var raw = (new URLSearchParams(location.search).get('q') || '').trim();
+			if (raw === lastLookup) return;
+			lastLookup = raw;
+			$input.val(raw);
+			if (raw) {
+				inFlight = false;  // a newer entry supersedes the one in flight (token check)
+				runQuery(raw);
+			} else {
+				++lastQueryToken;
+				setLoading(false);
+				$results.empty();
+			}
 		});
 
 		// Deep-link: ?q=<value> prefills the input and auto-runs the lookup.
 		var qp = new URLSearchParams(location.search).get('q');
 		if (qp && qp.trim()) {
 			$input.val(qp);
+			lastLookup = qp.trim();
 			runQuery(qp.trim());
 		}
 	});
@@ -2252,6 +2288,8 @@
 		var feTable = null;
 		var lastRenderedRows = [];
 		var lastWindow = 'week';
+		var lastExplorerKey = '';  // explorer keys of the URL last applied (popstate)
+		var DEFAULT_WINDOW = $winSel.find('option[selected]').attr('value') || 'week';
 
 		function ensureTable() {
 			if (feTable) return feTable;
@@ -2281,6 +2319,7 @@
 					$td.eq(6).addClass('d-none d-lg-table-cell');
 				}
 			});
+			feTable.on('draw.dt', syncExportBtn);  // search box / redraw -> Export on or off
 			return feTable;
 		}
 
@@ -2349,19 +2388,81 @@
 		// Explorer's own query params (w/type/tag/user/from/to) - a distinct
 		// namespace from the IOC lookup panel's ?q above. Both can coexist in
 		// the URL; each panel only reads/writes its own keys, so this never
-		// touches 'q'.
-		function updateHistoryAndPermalink(f) {
+		// touches 'q'. The permalink carries the explorer's keys only (it
+		// used to copy the lookup's ?q too). push: a Load by the user adds a
+		// history entry, so Back returns to the previous filters; the deep
+		// link on load uses replaceState and popstate writes nothing.
+		function explorerParams(f) {
+			var p = new URLSearchParams();
+			p.set('w', f.window);
+			if (f.type) p.set('type', f.type);
+			if (f.tag) p.set('tag', f.tag);
+			if (f.user) p.set('user', f.user);
+			if (f.from) p.set('from', f.from);
+			if (f.to) p.set('to', f.to);
+			return p;
+		}
+
+		function explorerKeyFromUrl() {
+			var qp = new URLSearchParams(location.search);
+			var p = new URLSearchParams();
+			EXPLORER_PARAMS.forEach(function(k) { if (qp.get(k)) p.set(k, qp.get(k)); });
+			return p.toString();
+		}
+
+		// Off (aria-disabled, out of the tab order) until a query has rendered,
+		// like Export: with data-copy='' the copy handler did nothing, silently.
+		function setPermalink(f) {
+			if (f) {
+				$permalink.attr({'data-copy': location.origin + location.pathname + '?' + explorerParams(f).toString(), 'aria-disabled': 'false', tabindex: '0'});
+			} else {
+				$permalink.attr({'data-copy': '', 'aria-disabled': 'true', tabindex: '-1'});
+			}
+		}
+
+		function updateHistoryAndPermalink(f, push) {
 			var params = new URLSearchParams(location.search);
-			params.set('w', f.window);
-			if (f.type) params.set('type', f.type); else params.delete('type');
-			if (f.tag) params.set('tag', f.tag); else params.delete('tag');
-			if (f.user) params.set('user', f.user); else params.delete('user');
-			if (f.from) params.set('from', f.from); else params.delete('from');
-			if (f.to) params.set('to', f.to); else params.delete('to');
+			EXPLORER_PARAMS.forEach(function(k) { params.delete(k); });
+			explorerParams(f).forEach(function(v, k) { params.set(k, v); });
 			var qs = params.toString();
-			var newPath = location.pathname + (qs ? '?' + qs : '');
-			history.replaceState(null, '', newPath);
-			$permalink.attr('data-copy', location.origin + newPath);
+			var newPath = location.pathname + (qs ? '?' + qs : '') + location.hash;
+			// Push only when the explorer's own keys change (compared decoded, in a
+			// fixed order): the same filters loaded again, or a ?q= that merely
+			// re-serializes, must not add a Back step that does nothing.
+			var changed = explorerParams(f).toString() !== explorerKeyFromUrl();
+			if (push && changed) history.pushState(null, '', newPath);
+			else if (newPath !== location.pathname + location.search + location.hash) history.replaceState(null, '', newPath);
+			lastExplorerKey = explorerKeyFromUrl();
+		}
+
+		function focusIsIn(el) {
+			var a = document.activeElement;
+			return !!(a && el && (a === el || el.contains(a)));
+		}
+
+		// Export follows what the table shows: off before the first Load,
+		// while a query runs and after a failed one (it used to download the
+		// previous query's rows after an error), and it exports the rows the
+		// table's search box leaves, in the table's order. Row indexes are the
+		// positions in lastRenderedRows: renderRows() clears, then adds them in order.
+		function exportableRows() {
+			if (!feTable || !lastRenderedRows.length) return [];
+			return feTable.rows({search: 'applied', order: 'applied'}).indexes().toArray()
+				.map(function(i) { return lastRenderedRows[i]; })
+				.filter(Boolean);
+		}
+
+		function syncExportBtn() {
+			$exportBtn.prop('disabled', inFlight || !exportableRows().length);
+		}
+
+		// Back to the state before any Load (also on a failed query: nothing
+		// of the previous one stays on screen or exportable under the error).
+		function dropResults() {
+			lastRenderedRows = [];
+			if (feTable) feTable.clear().draw();
+			$resultsWrap.hide();
+			syncExportBtn();
 		}
 
 		function setLoading(isLoading) {
@@ -2448,13 +2549,19 @@
 			$('#feRetry').one('click', retryFn);
 		}
 
-		function runQuery(f) {
-			if (inFlight) return;
+		function runQuery(f, force) {
+			if (inFlight && !force) return;
 			var token = ++lastQueryToken;
 			var q = buildQuery(f);
+			// Load, Export and the permalink go off while the query runs; focus on one
+			// of them (or inside the results) would fall to <body>: it comes back to
+			// Load on success and to Retry on failure.
+			var refocus = focusIsIn($loadBtn[0]) || focusIsIn($exportBtn[0]) || focusIsIn($permalink[0]) || focusIsIn($resultsWrap[0]);
 			setLoading(true);
 			$message.empty();
 			$truncateNotice.hide().empty();
+			$exportBtn.prop('disabled', true);
+			setPermalink(null);
 
 			fetch(q.url)
 				.then(function(res) {
@@ -2499,33 +2606,38 @@
 					lastRenderedRows = rows;
 					lastWindow = f.window;
 					renderRows(rows);
+					setPermalink(f);
 					if (truncated) showTruncationNotice();
+					if (refocus) $loadBtn.focus();
 				})
 				.catch(function(err) {
 					if (token !== lastQueryToken) return;
 					console.error('[TweetFeed] Feed explorer query failed:', err);
 					setLoading(false);
+					dropResults();
 					renderErrorMessage(function() { runQuery(f); });
+					if (refocus) $('#feRetry').focus();
 				});
 		}
 
-		function attemptLoad() {
+		function attemptLoad(push) {
 			if (inFlight) return;
 			var f = collectFilters();
 			if (!validate(f)) return;
-			updateHistoryAndPermalink(f);
+			updateHistoryAndPermalink(f, push);
 			runQuery(f);
 		}
 
 		$form.on('submit', function(e) {
 			e.preventDefault();
-			attemptLoad();
+			attemptLoad(true);
 		});
 
 		$exportBtn.on('click', function() {
-			if (!lastRenderedRows.length) return;
+			var picked = exportableRows();
+			if (!picked.length) return;
 			var rowsOut = [['date', 'user', 'type', 'value', 'tags', 'tweet']];
-			lastRenderedRows.forEach(function(row) {
+			picked.forEach(function(row) {
 				rowsOut.push([
 					row.date || '',
 					row.user || '',
@@ -2557,21 +2669,53 @@
 		};
 		if (document.readyState === 'complete') fillTagOptions(); else $(window).on('load', fillTagOptions);
 
+		// Unknown or missing keys fall back to the form's defaults, so an
+		// entry without a filter clears it instead of keeping the last one.
+		function applyParamsToForm(qp) {
+			var pw = qp.get('w');
+			$winSel.val(pw && VALID_WINDOWS.indexOf(pw) !== -1 ? pw : DEFAULT_WINDOW);
+			var pt = (qp.get('type') || '').toLowerCase();
+			$typeSel.val(VALID_TYPES.indexOf(pt) !== -1 ? pt : '');
+			$tag.val(qp.get('tag') || '');
+			$user.val(qp.get('user') || '');
+			$from.val(qp.get('from') || '');
+			$to.val(qp.get('to') || '');
+		}
+
+		// Back/Forward: refill the filters from the URL and run them again
+		// (no history write). An entry without explorer keys puts the panel
+		// back as before the first Load; a lookup step (?q only) leaves it alone.
+		window.addEventListener('popstate', function() {
+			var key = explorerKeyFromUrl();
+			if (key === lastExplorerKey) return;
+			lastExplorerKey = key;
+			applyParamsToForm(new URLSearchParams(location.search));
+			++lastQueryToken;
+			setLoading(false);
+			clearErrors();
+			$message.empty();
+			$truncateNotice.hide().empty();
+			var f = key ? collectFilters() : null;
+			if (!f || !validate(f)) {
+				if (focusIsIn($resultsWrap[0]) || focusIsIn($exportBtn[0]) || focusIsIn($permalink[0])) $loadBtn.focus();
+				dropResults();
+				setPermalink(null);
+				return;
+			}
+			runQuery(f, true);
+		});
+
 		// Deep-link: w/type/tag/user/from/to prefill + a single auto-run.
 		// Distinct namespace from the IOC lookup panel's ?q above - both can
 		// coexist, each panel auto-runs only its own params.
 		var qp = new URLSearchParams(location.search);
 		var hasExplorerParam = EXPLORER_PARAMS.some(function(k) { return qp.has(k) && qp.get(k) !== ''; });
+		// In step with the loaded URL even when validate() rejects the auto-run,
+		// or a later lookup-only Back step would refill the explorer.
+		lastExplorerKey = explorerKeyFromUrl();
 		if (hasExplorerParam) {
-			var pw = qp.get('w');
-			if (pw && VALID_WINDOWS.indexOf(pw) !== -1) $winSel.val(pw);
-			var pt = (qp.get('type') || '').toLowerCase();
-			if (pt && VALID_TYPES.indexOf(pt) !== -1) $typeSel.val(pt);
-			if (qp.get('tag')) $tag.val(qp.get('tag'));
-			if (qp.get('user')) $user.val(qp.get('user'));
-			if (qp.get('from')) $from.val(qp.get('from'));
-			if (qp.get('to')) $to.val(qp.get('to'));
-			attemptLoad();
+			applyParamsToForm(qp);
+			attemptLoad(false);
 		}
 	});
 	</script>
