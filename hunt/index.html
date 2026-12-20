@@ -646,8 +646,8 @@
 						<pre id="qs-rest-1" class="code-block"><code class="language-bash">curl -s https://api.tweetfeed.live/v1/today | jq .</code><i class="tf-copy code-copy far fa-copy" tabindex="0" role="button" aria-label="Copy to clipboard" data-copy="#qs-rest-1"></i></pre>
 						<p class="hnt-note">Filter by IOC type (<code>url</code>, <code>domain</code>, <code>ip</code>, <code>sha256</code>, <code>md5</code>):</p>
 						<pre id="qs-rest-2" class="code-block"><code class="language-bash">curl -s https://api.tweetfeed.live/v1/today/url</code><i class="tf-copy code-copy far fa-copy" tabindex="0" role="button" aria-label="Copy to clipboard" data-copy="#qs-rest-2"></i></pre>
-						<p class="hnt-note">Combine type and tag - this week's Cobalt Strike IPs:</p>
-						<pre id="qs-rest-3" class="code-block"><code class="language-bash">curl -s https://api.tweetfeed.live/v1/week/ip/CobaltStrike</code><i class="tf-copy code-copy far fa-copy" tabindex="0" role="button" aria-label="Copy to clipboard" data-copy="#qs-rest-3"></i></pre>
+						<p class="hnt-note">Combine type and tag - this week's phishing IPs:</p>
+						<pre id="qs-rest-3" class="code-block"><code class="language-bash">curl -s https://api.tweetfeed.live/v1/week/ip/phishing</code><i class="tf-copy code-copy far fa-copy" tabindex="0" role="button" aria-label="Copy to clipboard" data-copy="#qs-rest-3"></i></pre>
 						<p class="hnt-note">Response shape, one IOC per array element:</p>
 						<pre id="qs-rest-4" class="code-block"><code class="language-json">{
   "date": "2026-05-03 06:07:00",
@@ -738,12 +738,12 @@ curl -sfL https://api.tweetfeed.live/v1/blocklist/urls.txt      # full URLs, not
 					<article class="hnt-card" id="tag-slice" data-stack="terminal">
 						<header class="hnt-head">
 							<span class="hnt-badge hnt-badge-terminal">Terminal</span>
-							<h3 class="hnt-title">Slice by malware family</h3>
+							<h3 class="hnt-title">Slice by tag</h3>
 							<a class="hnt-anchor" href="#tag-slice" aria-label="Link to this recipe">#</a>
 						</header>
-						<p class="hnt-desc">Only the IPs tagged Cobalt Strike this week. Swap the tag for any of the tracked hashtags.</p>
-						<p class="hnt-meta"><span>Window: week</span></p>
-						<pre id="term-2" class="code-block"><code class="language-bash">curl -sL https://api.tweetfeed.live/v1/week/ip/CobaltStrike | jq -r '.[].value'</code><i class="tf-copy code-copy far fa-copy" tabindex="0" role="button" aria-label="Copy to clipboard" data-copy="#term-2"></i></pre>
+						<p class="hnt-desc">Only the IPs tagged C2 this month. Swap the tag for any of the tracked hashtags.</p>
+						<p class="hnt-meta"><span>Window: month</span></p>
+						<pre id="term-2" class="code-block"><code class="language-bash">curl -sL https://api.tweetfeed.live/v1/month/ip/C2 | jq -r '.[].value'</code><i class="tf-copy code-copy far fa-copy" tabindex="0" role="button" aria-label="Copy to clipboard" data-copy="#term-2"></i></pre>
 						<p class="hnt-links"><a href="../tags/">Tag index</a></p>
 					</article>
 					<article class="hnt-card" id="researcher-pivot" data-stack="terminal">
