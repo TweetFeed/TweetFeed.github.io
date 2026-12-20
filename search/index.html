@@ -1157,7 +1157,7 @@
 	<!-- Export -->
 	<!-- TweetFeed shared utilities -->
 	<script defer src="../js/config.js"></script>
-	<script defer src="../js/utils.js?v=14"></script>
+	<script defer src="../js/utils.js?v=15"></script>
 	<script defer src="../js/demo/datatables-full.js?v=7"></script>
 	<!-- Page level custom scripts -->
 	<script>
@@ -1324,7 +1324,7 @@
 				},
 				error: function(xhr, status, err) {
 					console.error('[TweetFeed] loadData failed:', status, err);
-					$("#loadingWeek").html('<p class="text-danger" style="padding:1em;">Could not load data from GitHub. Retrying next cycle...</p>');
+					$("#loadingWeek").html('<p class="text-danger" role="alert" style="padding:1em;">Could not load the data. Retrying every minute.</p>');
 				},
 				cache: false
 			});

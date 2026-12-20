@@ -566,7 +566,7 @@
 	<!-- Export -->
 	<!-- TweetFeed shared utilities -->
 	<script defer src="../js/config.js"></script>
-	<script defer src="../js/utils.js?v=14"></script>
+	<script defer src="../js/utils.js?v=15"></script>
 	<!-- Page level custom scripts -->
 	<script>
 	// IOCs column (index 2) is fed an {display, sort} object instead of a
@@ -679,14 +679,14 @@
 	document.addEventListener('DOMContentLoaded', function() {
 		tableUsersToday = $('#dataTableUsersToday').DataTable(researchersTableOpts);
 
+		function loadContributors(isRetry) {
 		TweetFeed.safeGet('https://api.tweetfeed.live/v1/contributors', { dataType: 'json', timeout: 8000, errorTarget: '#loadingToday', error: function(msg) {
 			// Overriding safeGet's default `error` bypasses its own
 			// errorTarget handling, so this replicates that same markup
 			// for #loadingToday too, plus the three tabs that never had a
 			// fetch of their own to fail (single fetch feeds all windows).
 			console.error('[TweetFeed] Fetch failed:', 'https://api.tweetfeed.live/v1/contributors', msg);
-			var errHtml = '<p class="text-danger text-center" style="padding:1em;">⚠️ Error loading data. Please try again later.</p>';
-			$('#loadingToday, #loadingWeek, #loadingMonth, #loadingYear').html(errHtml);
+			TweetFeed.showLoadError('#loadingToday, #loadingWeek, #loadingMonth, #loadingYear', loadContributors, isRetry);
 		}, success: function(doc) {
 			contributorsDoc = doc;
 			renderWindow(tableUsersToday, doc.windows.today);
@@ -698,6 +698,8 @@
 			});
 			pendingWindows = [];
 		}});
+		}
+		loadContributors();
 
 		// Bootstrap fires shown.bs.tab once the pane is visible; initialising
 		// the DataTable there keeps the CLS benefit (nothing injects into a

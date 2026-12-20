@@ -612,7 +612,7 @@
 	<script defer src="vendor/datatables/dataTables.bootstrap4.min.js"></script>
 	<!-- TweetFeed shared utilities -->
 	<script defer src="js/config.js"></script>
-	<script defer src="js/utils.js?v=14"></script>
+	<script defer src="js/utils.js?v=15"></script>
 	<!-- Page level custom scripts -->
 	<script>
 	document.addEventListener('DOMContentLoaded', function() {
@@ -804,7 +804,7 @@
 					// The message below sits in a desktop-only header: with an empty table, say it
 					// in the table too, so a phone does not show a blank table with no reason.
 					if (!table.rows().count()) showTableNote('Could not load the feed. Retrying every minute.', false);
-					$("#loadingToday").html('<p class="text-danger" style="padding:1em;">⚠️ Could not load data from GitHub. Retrying next cycle...</p>');
+					$("#loadingToday").html('<p class="text-danger" role="alert" style="padding:1em;">Could not load the data. Retrying every minute.</p>');
 				},
 				cache: false
 			});

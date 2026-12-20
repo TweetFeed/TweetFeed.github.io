@@ -228,18 +228,44 @@
     return _months[d.getUTCMonth()] + ' ' + day + _ordinal(day) + ', ' + d.getUTCFullYear() + ' ' + time + ' UTC';
   }
 
+  // ─── Load error with Retry (UX 19-12 estados-5) ────────────────────────────
+  // One message site-wide. Retry puts every target back as it was (spinner,
+  // chart canvas) and runs the same request again; if that fails too, focus
+  // lands on the new Retry button. Same look as the /campaigns/ Retry.
+  var LOAD_ERROR_HTML = '<p class="text-danger text-center tf-load-error" role="alert" style="padding:1em;">Could not load the data. ' +
+    '<button type="button" class="btn btn-sm btn-outline-danger tf-retry">Retry</button></p>';
+  function showLoadError(targets, retry, focusRetry) {
+    var $t = $(targets);
+    if (!$t.length) return;
+    $t.each(function() {
+      var $el = $(this);
+      if ($el.data('tfOrigHtml') === undefined) $el.data('tfOrigHtml', $el.html());
+    });
+    $t.html(LOAD_ERROR_HTML);
+    if (typeof retry !== 'function') {
+      $t.find('.tf-retry').remove();
+      return;
+    }
+    $t.find('.tf-retry').one('click', function() {
+      $t.each(function() {
+        var $el = $(this);
+        $el.html($el.data('tfOrigHtml'));
+        $el.removeData('tfOrigHtml');
+      });
+      retry(true);
+    });
+    if (focusRetry) $t.find('.tf-retry').first().trigger('focus');
+  }
+
   // ─── AJAX wrapper with error handling ──────────────────────────────────────
-  // Shows user-friendly error in the provided element on failure.
-  function safeGet(url, options) {
+  // Shows the load error (with Retry) in options.errorTarget on failure.
+  function safeGet(url, options, isRetry) {
     options = options || {};
     var onSuccess = options.success || function() {};
     var onError = options.error || function(msg) {
       console.error('[TweetFeed] Fetch failed:', url, msg);
       if (options.errorTarget) {
-        var $target = $(options.errorTarget);
-        if ($target.length) {
-          $target.html('<p class="text-danger text-center" style="padding:1em;">⚠️ Error loading data. Please try again later.</p>');
-        }
+        showLoadError(options.errorTarget, function() { safeGet(url, options, true); }, isRetry);
       }
     };
     // `dataType` is opt-in and matters for one reason: raw.githubusercontent
@@ -641,6 +667,7 @@
     number_format: numberFormat,  // legacy alias (snake_case)
     formatDateLong: formatDateLong,
     safeGet: safeGet,
+    showLoadError: showLoadError,
     destroyDataTableIfExists: destroyDataTableIfExists,
     trackInterval: trackInterval,
     clearTrackedIntervals: clearTrackedIntervals,
