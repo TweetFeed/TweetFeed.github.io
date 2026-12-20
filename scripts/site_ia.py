@@ -81,6 +81,7 @@ NAV_MORE = [
     Link("IOC types", "ioc-types/", "fa-list"),
     None,
     Link("Malicious domains", "malicious-domains/", "fa-globe"),
+    Link("Malicious URLs", "malicious-urls/", "fa-link"),
     Link("Malicious IPs", "malicious-ips/", "fa-map-marker-alt"),
     Link("Blocklists", "blocklists/", "fa-ban"),
     None,
@@ -113,7 +114,7 @@ MOBILE_NAV_STYLE = "A"
 _MORE_BY_LABEL = {l.label: l for l in NAV_MORE if l is not None}
 NAV_MOBILE_GROUPS = [
     ("Explore", [_MORE_BY_LABEL[k] for k in ("Graphs", "Trends", "Researchers", "Tags", "IOC types")] + [SEARCH]),
-    ("Blocklists", [_MORE_BY_LABEL[k] for k in ("Malicious domains", "Malicious IPs", "Blocklists")]),
+    ("Blocklists", [_MORE_BY_LABEL[k] for k in ("Malicious domains", "Malicious URLs", "Malicious IPs", "Blocklists")]),
     ("Project", [_MORE_BY_LABEL["About"], _MORE_BY_LABEL["Changelog"], DOCS, _MORE_BY_LABEL["X List"], _MORE_BY_LABEL["phishunt.io"]]),
 ]
 

@@ -649,6 +649,7 @@
 								<a class="dropdown-item tf-menu-item" href="../ioc-types/"><i class="fas fa-list tf-menu-icon" aria-hidden="true"></i> IOC types</a>
 								<hr class="dropdown-divider">
 								<a class="dropdown-item tf-menu-item" href="../malicious-domains/"><i class="fas fa-globe tf-menu-icon" aria-hidden="true"></i> Malicious domains</a>
+								<a class="dropdown-item tf-menu-item" href="../malicious-urls/"><i class="fas fa-link tf-menu-icon" aria-hidden="true"></i> Malicious URLs</a>
 								<a class="dropdown-item tf-menu-item" href="../malicious-ips/"><i class="fas fa-map-marker-alt tf-menu-icon" aria-hidden="true"></i> Malicious IPs</a>
 								<a class="dropdown-item tf-menu-item" href="../blocklists/"><i class="fas fa-ban tf-menu-icon" aria-hidden="true"></i> Blocklists</a>
 								<hr class="dropdown-divider">
@@ -717,6 +718,7 @@
 					<p class="tf-mp-head">Blocklists</p>
 					<div class="tf-mp-grid">
 						<a class="tf-mp-link tf-mp-row" href="../malicious-domains/"><i class="fas fa-globe tf-mp-icon" aria-hidden="true"></i> <span>Malicious domains</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../malicious-urls/"><i class="fas fa-link tf-mp-icon" aria-hidden="true"></i> <span>Malicious URLs</span></a>
 						<a class="tf-mp-link tf-mp-row" href="../malicious-ips/"><i class="fas fa-map-marker-alt tf-mp-icon" aria-hidden="true"></i> <span>Malicious IPs</span></a>
 						<a class="tf-mp-link tf-mp-row" href="../blocklists/"><i class="fas fa-ban tf-mp-icon" aria-hidden="true"></i> <span>Blocklists</span></a>
 					</div>
@@ -808,7 +810,7 @@
 					     campaigns/index.html. -->
 					<div class="card shadow mb-4" id="iocLookupCard">
 						<div class="card-body">
-							<h3 class="section-heading tf-block-head">IOC lookup <span class="tfl-window-badge">365 days + archive</span></h3>
+							<h3 class="section-heading tf-block-head">IOC lookup <span class="tfl-window-badge">Full history</span></h3>
 							<form id="iocLookupForm" role="search" aria-label="IOC lookup (exact match, last 365 days)">
 								<label for="iocLookupInput" class="sr-only">Exact IOC value to look up</label>
 								<div class="input-group">
@@ -817,7 +819,7 @@
 										<button class="btn btn-tf" type="submit" aria-label="Search"><i class="fas fa-search"></i> Search</button>
 									</div>
 								</div>
-								<small class="form-text text-muted tfl-hint">Exact match, last 365 days plus archive.<br>Defanged input works. <a href="https://api.tweetfeed.live/v1/ioc?value=example.com" target="_blank" rel="noopener noreferrer">JSON API</a>, <a href="../api/">API docs</a></small>
+								<small class="form-text text-muted tfl-hint">Exact match on all TweetFeed history.<br>Defanged input works. <a href="https://api.tweetfeed.live/v1/ioc?value=example.com" target="_blank" rel="noopener noreferrer">JSON API</a>, <a href="../api/">API docs</a></small>
 							</form>
 							<div id="iocLookupOut">
 								<div id="iocLookupStatus" role="status" aria-live="polite"></div>
@@ -870,7 +872,7 @@
 										<small class="form-text text-danger" id="feTagError" aria-live="polite"></small>
 									</div>
 									<div class="form-group col-6 col-md-4">
-										<label for="feUser">User</label>
+										<label for="feUser">Researcher</label>
 										<input type="text" class="form-control" id="feUser" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@handle">
 										<small class="form-text text-danger" id="feUserError" aria-live="polite"></small>
 									</div>
@@ -908,7 +910,7 @@
 										<thead>
 											<tr>
 												<th scope="col" class="d-none d-lg-table-cell text-nowrap">Date (UTC)</th>
-												<th scope="col" class="text-nowrap">User</th>
+												<th scope="col" class="text-nowrap">Researcher</th>
 												<th scope="col" class="d-none d-lg-table-cell text-nowrap">Type</th>
 												<th scope="col" class="text-nowrap">Value</th>
 												<th scope="col" class="d-none d-lg-table-cell text-nowrap">Tags</th>
@@ -1004,7 +1006,7 @@
 									<thead>
 										<tr>
 											<th scope="col" class="d-none d-lg-table-cell text-nowrap">Date (UTC) <i class="far fa-question-circle fa-sm" data-toggle="tooltip" data-placement="top" title="Date the Tweet was posted"></i></th>
-											<th scope="col" class="text-nowrap">User <i class="far fa-question-circle fa-sm" data-toggle="tooltip" data-placement="top" title="User that posted the Tweet"></i></th>
+											<th scope="col" class="text-nowrap">Researcher <i class="far fa-question-circle fa-sm" data-toggle="tooltip" data-placement="top" title="Who posted the IOC on X"></i></th>
 											<th scope="col" class="d-none d-lg-table-cell text-nowrap">Type <i class="far fa-question-circle fa-sm" data-toggle="tooltip" data-placement="top" title="url, domain, ip, sha256 or md5"></i></th>
 											<th scope="col" class="text-nowrap">Value <i class="far fa-question-circle fa-sm" data-toggle="tooltip" data-placement="top" title="Detected IOC"></i></th>
 											<th scope="col" class="d-none d-lg-table-cell text-sm text-nowrap">Tags <i class="far fa-question-circle fa-sm" data-toggle="tooltip" data-placement="top" title="Detected tag"></i></th>
@@ -1480,13 +1482,14 @@
 			var label;
 
 			if (U >= 10) {
-				label = 'Reported by 10+ accounts';
+				label = 'Posted by 10+ researchers';
 			} else if (U >= 2) {
-				label = 'Reported by ' + U + ' accounts';
+				label = 'Posted by ' + U + ' researchers';
 			} else if (U === 1 && C > 1) {
-				label = C + ' posts · same account';
+				label = C + ' posts · same researcher';
 			} else {
-				label = 'Single report';
+				// One post by one researcher: the meta line already says 'Seen once'.
+				return '';
 			}
 
 			var firstTs = parseUtcTimestamp(rec && rec.first_seen);
@@ -1498,7 +1501,7 @@
 				}
 			}
 
-			var tip = 'Coverage signal only: how many accounts posted this IOC. ' +
+			var tip = 'Coverage signal only: how many researchers posted this IOC. ' +
 				'More reports do not confirm maliciousness - verify independently.';
 			return '<span class="tfl-corro-chip" data-toggle="tooltip" data-placement="top" title="' + esc(tip) + '">' + esc(label) + '</span>';
 		}
@@ -1523,7 +1526,7 @@
 				'First seen: ' + firstSeen + ' UTC\n' +
 				'Last seen: ' + lastSeen + ' UTC\n' +
 				'Seen: ' + count + ' times\n' +
-				'Reported by: ' + reportedBy + '\n' +
+				'Posted by: ' + reportedBy + '\n' +
 				'Tweets: ' + tweetList + '\n' +
 				'Reason: ';
 		}
@@ -1543,7 +1546,7 @@
 
 			return 'First seen: ' + firstSeen + ' UTC. Last seen: ' + lastSeen + ' UTC. ' +
 				'Seen ' + count + ' time' + (count === 1 ? '' : 's') + '.' +
-				(reportedBy ? ' Reported by: ' + reportedBy + '.' : '') +
+				(reportedBy ? ' Posted by: ' + reportedBy + '.' : '') +
 				(tweetList ? ' Tweets: ' + tweetList : '');
 		}
 
@@ -1629,9 +1632,11 @@
 						'<i class="tf-copy far fa-copy" data-copy="' + esc(value) + '" role="button" tabindex="0" aria-label="Copy IOC value" title="Copy"></i>' +
 						'<a class="tf-action tf-action-vt" href="https://www.virustotal.com/gui/search/' + esc(encodeURIComponent(value)) + '" target="_blank" rel="noopener noreferrer" title="Search in VirusTotal" aria-label="Search in VirusTotal"><img loading="lazy" src="../img/vt.png" alt="VirusTotal" width="16" height="14"></a>' +
 					'</div>' +
-					'<div class="tfl-meta">Seen ' + count + ' time' + (count === 1 ? '' : 's') + ' &middot; First seen ' + esc(firstSeen) + ' UTC &middot; Last seen ' + esc(lastSeen) + ' UTC</div>' +
+					'<div class="tfl-meta">' + (firstSeen === lastSeen
+						? 'Seen ' + (count === 1 ? 'once' : count + ' times') + ' on ' + esc(firstSeen) + ' UTC'
+						: 'Seen ' + count + ' time' + (count === 1 ? '' : 's') + ' &middot; First seen ' + esc(firstSeen) + ' UTC &middot; Last seen ' + esc(lastSeen) + ' UTC') + '</div>' +
 					(tagsHtml ? '<div class="tfl-tags">' + tagsHtml + '</div>' : '') +
-					(usersHtml ? '<div class="tfl-meta">Reported by: ' + usersHtml + '</div>' : '') +
+					(usersHtml ? '<div class="tfl-meta">Posted by: ' + usersHtml + '</div>' : '') +
 					(tweetsHtml ? '<div class="tfl-meta tfl-tweets">Source tweets: ' + tweetsHtml + '</div>' : '') +
 					renderRelated(r && r.related) +
 					'<div class="tfl-fp-row">' +
@@ -2099,17 +2104,34 @@
 					'<div class="empty-state">' +
 						'<div class="empty-icon"><i class="far fa-eye-slash"></i></div>' +
 						'<div class="empty-message">Not in the last 365 days, but seen before</div>' +
-						'<div class="empty-hint">No match in the live 365-day index for <code>' + esc(query) + '</code> - TweetFeed published it earlier, see the archive below.</div>' +
+						'<div class="empty-hint">TweetFeed published <code>' + esc(query) + '</code> earlier: see the archive below.</div>' +
 					'</div>'
 				);
 			}
 			return (
 				'<div class="empty-state">' +
 					'<div class="empty-icon"><i class="far fa-eye-slash"></i></div>' +
-					'<div class="empty-message">No record of this IOC</div>' +
-					'<div class="empty-hint">No match in the 365-day index or the archive for <code>' + esc(query) + '</code> - try the 7-day table below (substring, tags and reporters).</div>' +
+					'<div class="empty-message">Not in TweetFeed</div>' +
+					'<div class="empty-hint">No exact match for <code>' + esc(query) + '</code>. Try a partial match in the 7-day table below (substring, tags and researchers).</div>' +
 				'</div>'
 			);
+		}
+
+		// '1 domain and 1 URL' for the records one lookup returned (a domain query also
+		// matches URLs on it): says why there is more than one card.
+		var TYPE_NAMES = { url: ['URL', 'URLs'], domain: ['domain', 'domains'], ip: ['IP', 'IPs'], sha256: ['SHA-256 hash', 'SHA-256 hashes'], md5: ['MD5 hash', 'MD5 hashes'] };
+		function typeSummary(records) {
+			var counts = {}, order = [];
+			records.forEach(function(r) {
+				var t = String((r && r.type) || 'other');
+				if (!counts[t]) { counts[t] = 0; order.push(t); }
+				counts[t]++;
+			});
+			var parts = order.map(function(t) {
+				var n = TYPE_NAMES[t] || [t, t];
+				return counts[t] + ' ' + (counts[t] === 1 ? n[0] : n[1]);
+			});
+			return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts.join('');
 		}
 
 		function renderResults(data, query) {
@@ -2119,7 +2141,7 @@
 
 			if (found) {
 				if (records.length > 1) {
-					html += '<div class="tfl-multi-note">' + records.length + ' records matched after normalization.</div>';
+					html += '<div class="tfl-multi-note">' + records.length + ' matches: ' + esc(typeSummary(records)) + '.</div>';
 				}
 				html += records.map(renderRecord).join('');
 			} else {

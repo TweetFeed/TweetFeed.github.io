@@ -237,7 +237,7 @@
 				"name": "How do I import TweetFeed into MISP, OpenCTI or Splunk?",
 				"acceptedAnswer": {
 					"@type": "Answer",
-					"text": "For MISP, under Sync Actions, Feeds, Add, set the feed URL to https://tweetfeed.live/misp - the directory, not the manifest file, because MISP appends /manifest.json itself. It imports one native MISP event per day (365 days) automatically. Since MISP 2.5.47 TweetFeed is also in MISP's default feed list: go to Sync Actions, List Feeds, click Load default feed metadata and enable TweetFeed. The TweetFeed Lookup module in misp-modules 3.0.10 or newer (expansion and hover, no API key) enriches IPs, domains, URLs and hashes with the reporter, source tweets, corroboration and campaign membership. For OpenCTI and Splunk, point at the CSV URL and schedule periodic refresh. The Threat Hunting page lists ready-to-copy configuration snippets for MISP, OpenCTI, Splunk, KQL and IntelOwl."
+					"text": "For MISP, under Sync Actions, Feeds, Add, set the feed URL to https://tweetfeed.live/misp - the directory, not the manifest file, because MISP appends /manifest.json itself. It imports one native MISP event per day (365 days) automatically. Since MISP 2.5.47 TweetFeed is also in MISP's default feed list: go to Sync Actions, List Feeds, click Load default feed metadata and enable TweetFeed. The TweetFeed Lookup module in misp-modules 3.0.10 or newer (expansion and hover, no API key) enriches IPs, domains, URLs and hashes with the researcher, source tweets, corroboration and campaign membership. For OpenCTI and Splunk, point at the CSV URL and schedule periodic refresh. The Threat Hunting page lists ready-to-copy configuration snippets for MISP, OpenCTI, Splunk, KQL and IntelOwl."
 				}
 			}
 		]
@@ -435,6 +435,7 @@
 								<a class="dropdown-item tf-menu-item" href="../ioc-types/"><i class="fas fa-list tf-menu-icon" aria-hidden="true"></i> IOC types</a>
 								<hr class="dropdown-divider">
 								<a class="dropdown-item tf-menu-item" href="../malicious-domains/"><i class="fas fa-globe tf-menu-icon" aria-hidden="true"></i> Malicious domains</a>
+								<a class="dropdown-item tf-menu-item" href="../malicious-urls/"><i class="fas fa-link tf-menu-icon" aria-hidden="true"></i> Malicious URLs</a>
 								<a class="dropdown-item tf-menu-item" href="../malicious-ips/"><i class="fas fa-map-marker-alt tf-menu-icon" aria-hidden="true"></i> Malicious IPs</a>
 								<a class="dropdown-item tf-menu-item" href="../blocklists/"><i class="fas fa-ban tf-menu-icon" aria-hidden="true"></i> Blocklists</a>
 								<hr class="dropdown-divider">
@@ -503,6 +504,7 @@
 					<p class="tf-mp-head">Blocklists</p>
 					<div class="tf-mp-grid">
 						<a class="tf-mp-link tf-mp-row" href="../malicious-domains/"><i class="fas fa-globe tf-mp-icon" aria-hidden="true"></i> <span>Malicious domains</span></a>
+						<a class="tf-mp-link tf-mp-row" href="../malicious-urls/"><i class="fas fa-link tf-mp-icon" aria-hidden="true"></i> <span>Malicious URLs</span></a>
 						<a class="tf-mp-link tf-mp-row" href="../malicious-ips/"><i class="fas fa-map-marker-alt tf-mp-icon" aria-hidden="true"></i> <span>Malicious IPs</span></a>
 						<a class="tf-mp-link tf-mp-row" href="../blocklists/"><i class="fas fa-ban tf-mp-icon" aria-hidden="true"></i> <span>Blocklists</span></a>
 					</div>
@@ -562,7 +564,7 @@
 					<a class="page-toc-chip" href="#rss">RSS firehose</a>
 					<a class="page-toc-chip" href="#per-tag-rss">Per-tag</a>
 					<a class="page-toc-chip" href="#per-type-rss">Per-type</a>
-					<a class="page-toc-chip" href="#per-user-rss">Per-user</a>
+					<a class="page-toc-chip" href="#per-user-rss">Per-researcher</a>
 					<span class="page-toc-label">Integrate</span>
 					<a class="page-toc-chip" href="#misp">MISP</a>
 					<a class="page-toc-chip" href="#stix">STIX 2.1</a>
@@ -572,7 +574,7 @@
 				<h2 id="download" class="section-heading tf-block-head">Download</h2>
 				<p>Static files you fetch on your own schedule. Public domain (CC0), no key, no sign-up.</p>
 				<h3 id="csv" class="section-heading tf-sect-head">CSV feeds</h3>
-				<p>One row per IOC: date, reporter, type, value, tags and the tweet it came from. Windows roll forward and are rebuilt every 15 minutes.</p>
+				<p>One row per IOC: date, researcher, type, value, tags and the tweet it came from. Windows roll forward and are rebuilt every 15 minutes.</p>
 				<div class="row">
 					<div class="col-6 col-xl-3 mb-4">
 						<div class="card shadow h-100">
@@ -821,7 +823,7 @@
 				<h2 id="subscribe" class="section-heading tf-block-head">Subscribe</h2>
 				<p>Poll-on-a-timer feeds for a reader or a bot. Every item links back to the tweet it came from.</p>
 				<h3 id="rss" class="section-heading tf-sect-head">RSS firehose</h3>
-				<p>Every IOC as it lands, newest first, across all types, reporters and tags.</p>
+				<p>Every IOC as it lands, newest first, across all types, researchers and tags.</p>
 				<div class="row">
 					<div class="col-6 col-xl-3 mb-4">
 						<div class="card shadow h-100">
@@ -839,8 +841,8 @@
 				<h3 id="per-type-rss" class="section-heading tf-sect-head">Per-type RSS</h3>
 				<p>One feed per IOC type. Always available, no activity threshold.</p>
 				<pre class="code-block">https://tweetfeed.live/rss/type/<b class="tf-ph">&lt;url|domain|ip|sha256|md5&gt;</b>.xml <i class="tf-copy far fa-copy" data-copy="https://tweetfeed.live/rss/type/url.xml" role="button" tabindex="0" aria-label="Copy the example feed URL for the url type" data-tip="Copy example (url)"></i></pre>
-				<h3 id="per-user-rss" class="section-heading tf-sect-head">Per-user RSS</h3>
-				<p>One feed per reporter active in the last 7 days. Handles are lowercase. Quiet or unknown handles return an error.</p>
+				<h3 id="per-user-rss" class="section-heading tf-sect-head">Per-researcher RSS</h3>
+				<p>One feed per researcher active in the last 7 days. Handles are lowercase. Quiet or unknown handles return an error.</p>
 				<pre class="code-block">https://tweetfeed.live/rss/user/<b class="tf-ph">&lt;handle&gt;</b>.xml <i class="tf-copy far fa-copy" data-copy="https://tweetfeed.live/rss/user/phishunt_io.xml" role="button" tabindex="0" aria-label="Copy the example feed URL for phishunt_io" data-tip="Copy example (phishunt_io)"></i></pre>
 				<hr class="divider">
 				<h2 id="integrate" class="section-heading tf-block-head">Integrate</h2>
@@ -855,7 +857,7 @@
 					<li>Point MISP at the directory, not at <code>manifest.json</code>. Giving it the manifest file makes it fetch <code>/misp/manifest.json/manifest.json</code>, which does not exist.</li>
 					<li>Only the current day's Event changes between pulls, so after the first sync your instance re-fetches one file.</li>
 					<li>Tags applied to every Event: <code>TweetFeed</code> &middot; <code>type:OSINT</code> &middot; <code>tlp:clear</code>.</li>
-					<li>Enrichment: the <b>TweetFeed Lookup</b> module in <a href="https://github.com/MISP/misp-modules" target="_blank" rel="noopener noreferrer external">misp-modules</a> 3.0.10 or newer (expansion and hover, no API key) adds the reporter, source tweets, corroboration and campaign membership to IP, domain, hostname, URL, MD5 and SHA-256 attributes. Enable <code>Plugin.Enrichment_tweetfeed_enabled</code> under Administration, Server Settings, Plugin settings.</li>
+					<li>Enrichment: the <b>TweetFeed Lookup</b> module in <a href="https://github.com/MISP/misp-modules" target="_blank" rel="noopener noreferrer external">misp-modules</a> 3.0.10 or newer (expansion and hover, no API key) adds the researcher, source tweets, corroboration and campaign membership to IP, domain, hostname, URL, MD5 and SHA-256 attributes. Enable <code>Plugin.Enrichment_tweetfeed_enabled</code> under Administration, Server Settings, Plugin settings.</li>
 				</ul>
 				<div class="row">
 					<div class="col-6 col-xl-3 mb-4">
@@ -973,7 +975,7 @@
 					</details>
 					<details>
 						<summary>How do I import TweetFeed into MISP, OpenCTI or Splunk?</summary>
-						<p>For <b>MISP</b>, under <em>Sync Actions, Feeds, Add</em>, set the feed URL to <code>https://tweetfeed.live/misp</code> - the directory, not the manifest file, because MISP appends <code>/manifest.json</code> itself. It imports one native MISP event per day (365 days) automatically. Since MISP 2.5.47 TweetFeed is also in MISP's default feed list: go to Sync Actions, List Feeds, click Load default feed metadata and enable TweetFeed. The TweetFeed Lookup module in misp-modules 3.0.10 or newer (expansion and hover, no API key) enriches IPs, domains, URLs and hashes with the reporter, source tweets, corroboration and campaign membership. For <b>OpenCTI</b> and <b>Splunk</b>, point at the CSV URL and schedule periodic refresh. The <a href="../hunt/" class="text-decoration-none">Threat Hunting page</a> lists ready-to-copy configuration snippets for MISP, OpenCTI, Splunk, KQL and IntelOwl.</p>
+						<p>For <b>MISP</b>, under <em>Sync Actions, Feeds, Add</em>, set the feed URL to <code>https://tweetfeed.live/misp</code> - the directory, not the manifest file, because MISP appends <code>/manifest.json</code> itself. It imports one native MISP event per day (365 days) automatically. Since MISP 2.5.47 TweetFeed is also in MISP's default feed list: go to Sync Actions, List Feeds, click Load default feed metadata and enable TweetFeed. The TweetFeed Lookup module in misp-modules 3.0.10 or newer (expansion and hover, no API key) enriches IPs, domains, URLs and hashes with the researcher, source tweets, corroboration and campaign membership. For <b>OpenCTI</b> and <b>Splunk</b>, point at the CSV URL and schedule periodic refresh. The <a href="../hunt/" class="text-decoration-none">Threat Hunting page</a> lists ready-to-copy configuration snippets for MISP, OpenCTI, Splunk, KQL and IntelOwl.</p>
 					</details>
 				</section>
 			</div>
