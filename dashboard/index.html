@@ -293,6 +293,10 @@
 		.tfd-seg button:hover { background:var(--tf-bg-f8f9fa); background-image:none; }
 		.tfd-seg button[aria-pressed="true"] { background:var(--tf-bg-3a6f96); color:var(--tf-fg-fff); }
 		.tfd-seg button:focus-visible { outline:2px solid var(--tf-ol-3a6f96); outline-offset:-2px; }
+		.tfd-seg-wrap { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; font-family:'Rubik',sans-serif; font-size:12.5px; color:var(--tf-fg-4b5563); }
+		/* Blocked / late embed notice keeps the skeleton's 220px: a shorter cell pulled more cells
+		   into the lazy-load window and started more embeds on an already slow X. */
+		.tf-embed-hold { min-height:220px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px; text-align:center; }
 		/* Actions group (10/50/100, Filters, Export): wrap instead of squeezing the segmented control on phones */
 		.dash-toolbar .tfd-actions { flex-wrap:wrap; }
 		.dash-toolbar .tfd-actions .btn { white-space:nowrap; }
@@ -464,28 +468,30 @@
 							</div>
 						</div>
 						<div class="toolbar-group tfd-actions">
-							<div class="tfd-seg" role="group" aria-label="Number of rows to show">
+							<div class="tfd-seg-wrap"><span aria-hidden="true">Last</span>
+							<div class="tfd-seg" role="group" aria-label="Number of latest tweets to show">
 								<button type="button" class="tfd-n" data-n="10" aria-pressed="true">10</button>
 								<button type="button" class="tfd-n" data-n="50" aria-pressed="false">50</button>
 								<button type="button" class="tfd-n" data-n="100" aria-pressed="false">100</button>
 							</div>
+							<span aria-hidden="true">tweets</span></div>
 							<button type="button" id="filtersToggle" class="btn btn-outline-secondary btn-sm" data-toggle="collapse" data-target="#filters" aria-expanded="false" aria-controls="filters"><i class="fas fa-sliders-h" aria-hidden="true"></i> Filters</button>
 							<span class="tfd-export">
-								<button data-export="values" type="button" class="btn btn-primary btn-sm btn-tf" style="border-color:var(--tf-bd-3a6f96)"><i class="fas fa-download"></i> Export CSV</button>
-								<i class="far fa-question-circle fa-sm text-muted" data-toggle="tooltip" data-placement="top" title="File format: [Date]_[Hour]_TweetFeed.csv"></i>
+								<button data-export="values" type="button" class="btn btn-primary btn-sm btn-tf" style="border-color:var(--tf-bd-3a6f96)"><i class="fas fa-download"></i> Export IOC list</button>
+								<i class="far fa-question-circle fa-sm text-muted" data-toggle="tooltip" data-placement="top" title="One IOC per line, from the tweets shown. Follows your filters."></i>
 							</span>
 						</div>
 					</div>
 					<div id="tfdTypes" class="tfd-types"></div>
 					<div class="tfd-summary">
-						<span id="tfdSummaryText" class="tfd-summary-text">Showing all 0 IOCs in 0 tweets</span>
+						<span id="tfdSummaryText" class="tfd-summary-text">Showing 0 IOCs from 0 tweets today</span>
 						<span id="tfdActiveChips" class="tfd-chips"></span>
 						<button type="button" id="tfdClear" class="tfd-linkbtn" style="display:none;">Clear filters</button>
 						<button type="button" id="tfdCopyLink" class="tfd-linkbtn">Copy link</button>
 					</div>
 					<div id="filters" class="collapse">
 						<div class="tfd-panel">
-							<p class="tfd-panel-label">Tags in this window</p>
+							<p class="tfd-panel-label">Tags today</p>
 							<div id="tfdLiveTags" class="tfd-chips"></div>
 							<p id="tfdNoLiveTags" class="tfd-no-live" style="display:none;">No tags on the IOCs in this window.</p>
 							<details class="tfd-all">
@@ -629,6 +635,11 @@
 	// Stale targets (parents removed by an autorefresh-triggered .empty())
 	// are filtered out at flush time.
 	window.__tfPendingTweets = window.__tfPendingTweets || [];
+	// widgets.js failed or never came (X blocked by a filter, an extension or
+	// the network): every cell used to keep its skeleton forever. Set by
+	// __tfMarkEmbedBlocked below; a late widgets.js clears it again.
+	window.__tfEmbedBlocked = false;
+	var TF_EMBED_TIMEOUT_MS = 8000;
 	// Build a fresh skeleton DOM tree (avoids innerHTML / XSS concerns; the
 	// shape is static markup with no user-controlled fields). Each call
 	// returns a brand-new node so callers can append safely.
@@ -673,16 +684,30 @@
 	function __tfRenderInto(statusId, targetEl) {
 		__tfClear(targetEl);
 		targetEl.appendChild(__tfBuildSkeleton());
+		// An embed that has not arrived in 8 s gets the notice in place of its
+		// skeleton; if it arrives later, the notice goes away again.
+		var timer = setTimeout(function() {
+			var sk = targetEl.querySelector('.tweet-skeleton');
+			if (!sk) return;
+			sk.remove();
+			var late = __tfBuildUnavailable(statusId, 'Tweet did not load.');
+			late.classList.add('tf-embed-late', 'tf-embed-hold');
+			targetEl.appendChild(late);
+		}, TF_EMBED_TIMEOUT_MS);
 		twttr.widgets.createTweet(statusId, targetEl, { conversation: 'none', theme: document.documentElement.getAttribute('data-site-theme') === 'dark' ? 'dark' : 'light' })
 			.then(function(el) {
+				clearTimeout(timer);
 				var sk = targetEl.querySelector('.tweet-skeleton');
 				if (sk) sk.remove();
+				var late = targetEl.querySelector('.tf-embed-late');
+				if (el && late) late.remove();
 				if (!el) {
 					__tfClear(targetEl);
 					targetEl.appendChild(__tfBuildUnavailable(statusId, 'Tweet unavailable.'));
 				}
 			})
 			.catch(function(err) {
+				clearTimeout(timer);
 				console.error('createTweet failed', statusId, err);
 				__tfClear(targetEl);
 				targetEl.appendChild(__tfBuildUnavailable(statusId, 'Tweet failed to load.'));
@@ -691,12 +716,42 @@
 	function renderTweet(statusId, targetEl) {
 		if (!targetEl) return;
 		__tfClear(targetEl);
+		if (window.__tfEmbedBlocked) {
+			__tfShowBlocked(statusId, targetEl);
+			return;
+		}
 		targetEl.appendChild(__tfBuildSkeleton());
 		if (typeof twttr !== 'undefined' && twttr.widgets && twttr.widgets.createTweet) {
 			__tfRenderInto(statusId, targetEl);
 		} else {
 			window.__tfPendingTweets.push({ statusId: statusId, targetEl: targetEl });
 		}
+	}
+	function __tfShowBlocked(statusId, targetEl) {
+		__tfClear(targetEl);
+		targetEl.setAttribute('data-tf-blocked', statusId);
+		var box = __tfBuildUnavailable(statusId, 'Tweet embed blocked.');
+		box.classList.add('tf-embed-hold');
+		targetEl.appendChild(box);
+	}
+	// Called on the script's onerror and 8 s after it was added: if X's
+	// widgets are still missing, the queued cells (and every cell that
+	// scrolls in later) show the notice with a link to the tweet.
+	function __tfMarkEmbedBlocked() {
+		if (window.__tfEmbedBlocked) return;
+		if (typeof twttr !== 'undefined' && twttr.widgets && twttr.widgets.createTweet) return;
+		window.__tfEmbedBlocked = true;
+		var pending = window.__tfPendingTweets;
+		window.__tfPendingTweets = [];
+		pending.forEach(function(p) {
+			if (p.targetEl && document.body.contains(p.targetEl)) __tfShowBlocked(p.statusId, p.targetEl);
+		});
+	}
+	// widgets.js arrived after all: the grid rebuilds (skeletons + lazy embeds,
+	// like a theme change) instead of embedding every blocked cell at once.
+	function __tfUnblockEmbeds() {
+		window.__tfEmbedBlocked = false;
+		document.dispatchEvent(new Event('tf-embeds-unblocked'));
 	}
 	function __tfFlushPendingTweets() {
 		if (typeof twttr === 'undefined' || !twttr.widgets) return;
@@ -913,7 +968,8 @@
 					btn.setAttribute('aria-pressed', state.types.has(t) ? 'true' : 'false');
 					var num = document.createElement('span');
 					num.className = 'tfd-type-num';
-					num.textContent = nFormatter(counts[t] || 0, 0);
+					// The cards count the whole day now (was <= 100 rows): one decimal, so 1,500 reads 1.5k, not 2k.
+					num.textContent = nFormatter(counts[t] || 0, 1);
 					var label = document.createElement('span');
 					label.className = 'tfd-type-label';
 					label.textContent = TFD_TYPE_LABELS[t];
@@ -968,11 +1024,15 @@
 				});
 			}
 
-			function tfdRenderSummary(matched, windowTotal, tweetCount) {
+			// 'Showing 12 IOCs from the latest 10 of 21 tweets today' / 'Showing 37
+			// IOCs from 21 tweets today'; 'matching' when a filter is on.
+			function tfdRenderSummary(matched, shown, total) {
 				var hasFilter = state.types.size > 0 || state.tags.size > 0;
-				var text = hasFilter
-					? 'Showing ' + nFormatter(matched, 0) + ' of ' + nFormatter(windowTotal, 0) + ' IOCs in ' + nFormatter(tweetCount, 0) + ' tweets'
-					: 'Showing all ' + nFormatter(windowTotal, 0) + ' IOCs in ' + nFormatter(tweetCount, 0) + ' tweets';
+				// Exact numbers: the day can pass 1,000 IOCs and nFormatter(x, 0) made 1,500 '2k'.
+				var num = TweetFeed.numberFormat;
+				var text = 'Showing ' + num(matched) + ' IOC' + (matched === 1 ? '' : 's') + ' from ' +
+					(shown < total ? 'the latest ' + num(shown) + ' of ' : '') + num(total) +
+					(hasFilter ? ' matching' : '') + ' tweet' + (total === 1 ? '' : 's') + ' today';
 				document.getElementById('tfdSummaryText').textContent = text;
 
 				var active = document.getElementById('tfdActiveChips');
@@ -1053,6 +1113,9 @@
 
 			// Embedded tweets are iframes themed when they render: on a theme switch rebuild the grid, which
 			// re-embeds only the cells near the viewport (same lazy path as the resize rebuild above).
+			document.addEventListener('tf-embeds-unblocked', function() {
+				if (tfdLastLines && tfdLastLines.length) tfdBuildGrid(tfdLastLines);
+			});
 			document.addEventListener('site-themechange', function() {
 				if (tfdLastLines && tfdLastLines.length) tfdBuildGrid(tfdLastLines);
 			});
@@ -1127,37 +1190,31 @@
 				TweetFeed.safeGet(TweetFeed.dataUrl('today.csv'), { errorTarget: '#loadingTweets', success: function(response) {
 
 					var data = csvJSON(response);
-					// Every IOC row in the window, NOT deduped by tweet. The type
-					// strip and the tag chips count IOCs, so they have to see all
-					// the rows: a single tweet often carries 20+ hashes, and
-					// counting the deduped list showed "8 URLs" when the window
-					// held 34 (measured 2026-08-20, n=100). The deduped list is
-					// still what drives the grid, via seen_tweets/lines.
-					var data_window = [];
-					var seen_tweets = [];
-					window.seen_values = [];
-					var lines = [];
-
-					var n_rows = state.n;
-					var auxFor = data.length > n_rows ? data.length - n_rows : 0;
-
-					for (var i = auxFor; i < data.length; i++) {
-
-						var type = data[i][2];
-						var tags = [];
-						var tweet_url = data[i][5];
-						var value = data[i][3];
-
-						if (data[i][4].trim() !== '') {
-							var newArr = data[i][4].split(' ');
-							for (var j = 0; j < newArr.length; j++) {
-								tags.push(newArr[j]);
-							}
-						}
+					// UX 19-12: the filters run over the WHOLE day and N counts TWEETS. N
+					// used to cut today.csv to its last N rows first, so the default 10 showed
+					// 1 tweet of 21 and a shared ?tag=APT found 0 while the day had 10.
+					// Dedup runs on the MATCHING rows only (a tweet whose first row is a
+					// domain and the rest urls must still show under type=url; 2026-08-20).
+					// The type cards and tag chips count every IOC row of the day (not
+					// deduped: one tweet often carries 20+ hashes), each one with the OTHER
+					// group's filter applied: under a tag filter a type card counts that
+					// tag's IOCs (it kept summing the unfiltered window).
+					var tweetsNewestFirst = [];   // matching tweet URLs, newest first
+					var valuesByTweet = {};       // tweet URL -> its matching IOC values, oldest first
+					var typeRows = [];            // rows that pass the tag filter (type cards)
+					var tagRows = [];             // rows that pass the type filter (tag chips)
+					var validRows = 0;            // complete rows in today.csv (0 = the day is empty)
+					for (var i = data.length - 1; i >= 0; i--) {
+						var row = data[i];
+						if (!row || row.length < 6) continue;
+						validRows++;
+						var type = row[2];
+						var value = row[3];
+						var tweet_url = row[5];
+						var tags = row[4].trim() === '' ? [] : row[4].trim().split(' ');
 
 						var isCheckedType = state.types.size === 0 || state.types.has(type);
 						var isCheckedTag;
-
 						if (tags.length === 0) {
 							isCheckedTag = state.tags.size === 0 || state.tags.has('notag');
 						} else if (state.tags.size === 0) {
@@ -1171,33 +1228,28 @@
 								}
 							}
 						}
+						if (isCheckedTag) typeRows.push(row);
+						if (isCheckedType) tagRows.push(row);
+						if (!isCheckedType || !isCheckedTag) continue;
 
-						data_window.push(data[i]);
-
-						if (!isCheckedType || !isCheckedTag) {
-							continue;
+						if (!Object.prototype.hasOwnProperty.call(valuesByTweet, tweet_url)) {
+							valuesByTweet[tweet_url] = [];
+							tweetsNewestFirst.push(tweet_url);
 						}
-
-						// Export takes every matching IOC value, so it counts before
-						// the per-tweet dedup below.
-						window.seen_values.push(value);
-
-						// Dedup runs on the MATCHING rows only. Doing it over all
-						// rows first meant a tweet was kept only if its FIRST row
-						// matched, and a tweet that posts "domain" before "url" for
-						// the same host made every url row a dedup casualty: with
-						// type=url the grid came back empty while the counter said
-						// 12 IOCs matched. Measured 2026-08-20.
-						if (seen_tweets.indexOf(tweet_url) !== -1) {
-							continue;
-						}
-						seen_tweets.push(tweet_url);
-
-						var parts = tweet_url.split('/');
-						lines.push(parts[parts.length - 1]);
+						valuesByTweet[tweet_url].unshift(value);
 					}
 
-					lines = lines.reverse();
+					var shownTweets = tweetsNewestFirst.slice(0, state.n);
+					// Export takes every matching IOC value of the tweets shown, oldest
+					// first (exportValuesToCSV reverses a copy: newest first in the file).
+					window.seen_values = [];
+					for (var k = shownTweets.length - 1; k >= 0; k--) {
+						Array.prototype.push.apply(window.seen_values, valuesByTweet[shownTweets[k]]);
+					}
+					var lines = shownTweets.map(function(u) {
+						var parts = u.split('/');
+						return parts[parts.length - 1];
+					});
 
 					var comp_lines = lines.toString();
 					var comp_p_lines = p_lines.toString();
@@ -1227,18 +1279,29 @@
 
 					$('#loadingTweets').hide();
 
+					// An empty day (today.csv restarts at 00:00 UTC) is not the same
+					// as filters that match nothing. Outside the grid guard above: the
+					// grid can stay empty while the reason changes.
+					if (!lines.length) {
+						// A saved filter on an empty day is still an empty day.
+						var byFilter = (state.types.size > 0 || state.tags.size > 0) && validRows > 0;
+						$('#emptyState .empty-message').text(byFilter ? 'No tweets today match your filters' : 'No IOCs yet today (UTC)');
+						$('#emptyState .empty-hint').text(byFilter ? 'Clear a filter.' : 'The day starts at 00:00 UTC.');
+						$('#resetFilters').toggle(byFilter);
+					}
+
 					// The filter controls render UNGUARDED. They were inside the guard
 					// above, which meant a filter change that happened to select the
 					// same tweets left the whole UI frozen: the tile you clicked never
 					// lit up, the summary count never moved and the active-filter chip
 					// never appeared, while the URL updated behind it. Cheap to redraw,
 					// and it has to agree with the state on every change.
-					var typeCounts = tfdCountTypes(data_window);
-					var tagInfo = tfdCountTags(data_window);
+					var typeCounts = tfdCountTypes(typeRows);
+					var tagInfo = tfdCountTags(tagRows);
 					tfdWithFocusRestored(function() {
 						tfdRenderTypes(typeCounts);
 						tfdRenderTags(tagInfo.counts, tagInfo.notagCount);
-						tfdRenderSummary(window.seen_values.length, data.length - auxFor, lines.length);
+						tfdRenderSummary(window.seen_values.length, shownTweets.length, tweetsNewestFirst.length);
 					});
 
 				}});
@@ -1353,9 +1416,12 @@
 			var s = document.createElement('script');
 			s.src = 'https://platform.twitter.com/widgets.js';
 			s.async = true;
+			s.onerror = function() { __tfMarkEmbedBlocked(); };
+			setTimeout(__tfMarkEmbedBlocked, TF_EMBED_TIMEOUT_MS);
 			s.onload = function() {
 				if (typeof twttr !== 'undefined' && twttr.ready) {
 					twttr.ready(function() {
+						if (window.__tfEmbedBlocked) __tfUnblockEmbeds();
 						if (typeof __tfFlushPendingTweets === 'function') __tfFlushPendingTweets();
 					});
 				}
