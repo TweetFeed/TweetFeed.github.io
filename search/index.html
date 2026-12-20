@@ -70,9 +70,9 @@
 	<!-- Custom styles for this page -->
 	<link href="../vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet">
 	<!-- Custom CSS 0xDanielLopez -->
-	<link href="../css/table.min.css?v=10" rel="stylesheet">
-	<link href="../css/index.min.css?v=85" rel="stylesheet">
-	<link href="../css/tweetfeed.min.css?v=85" rel="stylesheet">
+	<link href="../css/table.min.css?v=11" rel="stylesheet">
+	<link href="../css/index.min.css?v=86" rel="stylesheet">
+	<link href="../css/tweetfeed.min.css?v=86" rel="stylesheet">
 	<!-- Structured data -->
 	<script type="application/ld+json">
 	{
@@ -882,7 +882,8 @@
 									</div>
 									<div class="form-group col-6 col-md-4">
 										<label for="feTo">To</label>
-										<input type="date" class="form-control" id="feTo">
+										<input type="date" class="form-control" id="feTo" aria-describedby="feDateError">
+										<small class="form-text text-danger" id="feDateError" aria-live="polite"></small>
 									</div>
 								</div>
 								<div class="tfe-actions">
@@ -1196,6 +1197,11 @@
 		// block). The language.emptyTable / language.zeroRecords config
 		// also lives there so DataTables picks it up at the only init call.
 		// Calling DataTable() again here just returns the cached instance.
+		// UX 19-12 r2-3-3: mark the card once rows have landed, so css/table.css
+		// drops the first-paint reserve when a search then matches nothing.
+		$(document).on('draw.dt', '#dataTableFull', function() {
+			if ($(this).DataTable().data().any()) $(this).closest('.card-body').addClass('tf-table-drawn');
+		});
 		let table = $('#dataTableFull').DataTable();
 		var timerAux;
 		// Defer initial CSV fetch to window.load so the DataTable skeleton
@@ -2284,7 +2290,14 @@
 		var EMPTY_HTML = '<div class="empty-state">' +
 			'<div class="empty-icon"><i class="fas fa-search"></i></div>' +
 			'<div class="empty-message">No IOCs match those filters</div>' +
-			'<div class="empty-hint">Try a broader window, or remove a type, tag, user or date filter.</div>' +
+			'<div class="empty-hint">Try a broader window, or remove a type, tag, researcher or date filter.</div>' +
+			'</div>';
+		// The API returns at most LIMIT rows, newest first; the date range and a
+		// third filter run in the browser on those rows only (codex-4, 20-12).
+		var TRUNC_EMPTY_HTML = '<div class="empty-state">' +
+			'<div class="empty-icon"><i class="fas fa-search"></i></div>' +
+			'<div class="empty-message">No match in the 10,000 most recent results</div>' +
+			'<div class="empty-hint">The date range only filters those. Add a type, researcher or tag to reach older ones.</div>' +
 			'</div>';
 
 		var $form = $('#feedExplorerForm');
@@ -2297,6 +2310,7 @@
 		var $to = $('#feTo');
 		var $tagError = $('#feTagError');
 		var $userError = $('#feUserError');
+		var $dateError = $('#feDateError');
 		var $loadBtn = $('#feLoadBtn');
 		var $exportBtn = $('#feExportBtn');
 		var $permalink = $('#fePermalink');
@@ -2348,6 +2362,7 @@
 		function clearErrors() {
 			$tagError.text('');
 			$userError.text('');
+			$dateError.text('');
 		}
 
 		function collectFilters() {
@@ -2374,6 +2389,10 @@
 			}
 			if (f.tag && RESERVED_TAG_RE.test(f.tag)) {
 				$tagError.text('That would be interpreted as a type filter - use the Type selector.');
+				ok = false;
+			}
+			if (f.from && f.to && f.from > f.to) {
+				$dateError.text('From must be on or before To.');
 				ok = false;
 			}
 			return ok;
@@ -2533,7 +2552,7 @@
 			return esc(Array.isArray(tags) ? tags.join(' ') : '');
 		}
 
-		function renderRows(rows) {
+		function renderRows(rows, emptyHtml) {
 			var t = ensureTable();
 			t.clear();
 			var data = rows.map(function(row) {
@@ -2548,6 +2567,8 @@
 				];
 			});
 			t.rows.add(data);
+			var lang = t.settings()[0].oLanguage;
+			lang.sEmptyTable = lang.sZeroRecords = emptyHtml || EMPTY_HTML;
 			t.draw();
 			$resultsWrap.show();
 		}
@@ -2555,7 +2576,7 @@
 		function showTruncationNotice() {
 			$truncateNotice.html(
 				'<div class="alert alert-warning alert-dismissible fade show tfe-truncate-notice" role="alert">' +
-					'Results truncated to the 10,000 most recent - narrow your filters.' +
+					'Only the 10,000 most recent results loaded. The date range only filters those; add a type, researcher or tag to reach older ones.' +
 					'<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>' +
 				'</div>'
 			).show();
@@ -2627,7 +2648,8 @@
 
 					lastRenderedRows = rows;
 					lastWindow = f.window;
-					renderRows(rows);
+					var browserFiltered = !!(q.clientFilterUser || q.clientFilterTag || f.from || f.to);
+					renderRows(rows, truncated && browserFiltered && !rows.length ? TRUNC_EMPTY_HTML : null);
 					setPermalink(f);
 					if (truncated) showTruncationNotice();
 					if (refocus) $loadBtn.focus();

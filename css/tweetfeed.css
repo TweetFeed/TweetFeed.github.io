@@ -2636,6 +2636,8 @@ a.tf-social:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offs
 	.tf-mp-search { display: flex; align-items: center; gap: 8px; height: 46px; margin: 0 0 12px; padding: 0 12px; border: 1px solid var(--tf-bd-000); border-radius: 4px; background: var(--tf-bg-fff); }
 	.tf-mp-search .fa-search { color: var(--tf-fg-555); }
 	.tf-mpanel .tf-mp-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0 !important; outline: 0; box-shadow: none !important; background: transparent !important; color: var(--tf-fg-1c1c1c); font-size: 16px; }
+	/* UX 19-12 codex-5: the input drops its own outline (the box is the border), so the box shows focus. */
+	.tf-mpanel .tf-mp-search:focus-within { outline: 2px solid var(--tf-ol-3a6f96); outline-offset: 2px; }
 	.tf-mpanel a.tf-mp-link { color: var(--tf-fg-1c1c1c); text-decoration: none; }
 	.tf-mpanel a.tf-mp-link:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offset: -2px; }
 	.tf-mpanel a.tf-mp-link[aria-current="page"] { background: var(--tf-bg-f2f2f2); box-shadow: inset 3px 0 0 var(--tf-bd-1178b3); font-weight: 600; }

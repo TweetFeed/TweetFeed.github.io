@@ -68,9 +68,9 @@
 	<!-- Custom styles for this template -->
 	<link href="../css/sb-admin-2.min.css" rel="stylesheet">
 	<!-- Custom CSS 0xDanielLopez -->
-	<link href="../css/table.min.css?v=10" rel="stylesheet">
-	<link href="../css/index.min.css?v=85" rel="stylesheet">
-	<link href="../css/tweetfeed.min.css?v=85" rel="stylesheet">
+	<link href="../css/table.min.css?v=11" rel="stylesheet">
+	<link href="../css/index.min.css?v=86" rel="stylesheet">
+	<link href="../css/tweetfeed.min.css?v=86" rel="stylesheet">
 	<!-- Structured data -->
 	<script type="application/ld+json">
 	{
@@ -190,7 +190,7 @@
 				"name": "Where can I download a malicious URL list?",
 				"acceptedAnswer": {
 					"@type": "Answer",
-					"text": "On the Feeds page: CSV, JSON and RSS. No key or sign-up."
+					"text": "Plain list: urls.txt. CSV, JSON and RSS on the Feeds page. No key or sign-up."
 				}
 			},
 			{
@@ -486,6 +486,7 @@
 							<li>Phishing kits, scam pages, malware and C2 links.</li>
 							<li>Includes .onion URLs and ransomware leak sites.</li>
 							<li>Excludes allowlisted sites (Google, Microsoft, shorteners).</li>
+							<li>Many entries are just scheme and host (http://domain), as posted.</li>
 						</ul>
 					</div>
 				</div>
@@ -584,7 +585,7 @@
 					</details>
 					<details>
 						<summary>Where can I download a malicious URL list?</summary>
-						<p>On the <a href="../feeds/" class="text-decoration-none">Feeds page</a>: CSV, JSON and RSS. No key or sign-up.</p>
+						<p>Plain list: <a href="https://api.tweetfeed.live/v1/blocklist/urls.txt" target="_blank" rel="noopener noreferrer" class="text-decoration-none">urls.txt</a>. CSV, JSON and RSS on the <a href="../feeds/" class="text-decoration-none">Feeds page</a>. No key or sign-up.</p>
 					</details>
 					<details>
 						<summary>Can I integrate this feed with my SIEM, MISP or firewall?</summary>

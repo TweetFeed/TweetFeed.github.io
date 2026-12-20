@@ -453,6 +453,16 @@ input {
   .card-body:has(#dataTable) { min-height: 1175px; }
   .card-body:has(#dataTableFull) { min-height: 1120px; }
 }
+/* UX 19-12 r2-3-3: the reserves above are for the first paint. Once rows have
+   landed (index.html and search/index.html add .tf-table-drawn on the first
+   draw with data), a search with no match must not leave the card at its
+   reserve (measured 20-12 at 390px: 883px of empty card under 'No matching
+   records'). The info row comes back too: it says how many rows the search
+   filtered out. Before the first data draw nothing here applies. */
+.card-body.tf-table-drawn:has(#dataTable td.dataTables_empty),
+.card-body.tf-table-drawn:has(#dataTableFull td.dataTables_empty) { min-height: 0; }
+.card-body.tf-table-drawn .dataTables_wrapper:has(td.dataTables_empty) > .row:has(.dataTables_info) { visibility: visible; }
+
 /* wbrIoc() break points are for the stacked phone rows only: Blink honours
    <wbr> even under white-space:nowrap, so on tablets and desktop the one-line
    ellipsis cells would wrap at every dot and slash. */

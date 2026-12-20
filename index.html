@@ -70,9 +70,9 @@
 	<!-- Custom styles for this page -->
 	<link href="vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet">
 	<!-- Custom CSS 0xDanielLopez -->
-	<link href="css/table.min.css?v=10" rel="stylesheet">
-	<link href="css/index.min.css?v=85" rel="stylesheet">
-	<link href="css/tweetfeed.min.css?v=85" rel="stylesheet">
+	<link href="css/table.min.css?v=11" rel="stylesheet">
+	<link href="css/index.min.css?v=86" rel="stylesheet">
+	<link href="css/tweetfeed.min.css?v=86" rel="stylesheet">
 	<style>
 		/* CLS fix: reserve the today-counts row height. countTypes() fills the
 		   empty .row.today with one line of bold counts after the today.csv
@@ -659,6 +659,11 @@
 					table.column(i).search(this.value).draw();
 				}
 			});
+		});
+		// UX 19-12 r2-3-3: mark the card once rows have landed, so css/table.css
+		// drops the first-paint reserve when a search then matches nothing.
+		$(document).on('draw.dt', '#dataTable', function() {
+			if ($(this).DataTable().data().any()) $(this).closest('.card-body').addClass('tf-table-drawn');
 		});
 		let table = $('#dataTable').DataTable({
 			"pageLength": 10,
