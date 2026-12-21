@@ -1453,6 +1453,13 @@ components:
           description: |
             The normalised (refanged) value that was looked up. Defanged
             instead when the request carries `?defang=1`.
+        matched_as:
+          type: string
+          description: |
+            Optional. Present only when an internationalized domain matched
+            in its other spelling: the value was asked as `xn--...` and is
+            stored in Unicode, or the reverse. Holds the stored spelling;
+            `query` keeps the one asked. Defanged with `?defang=1`.
         window:
           type: string
           description: |
