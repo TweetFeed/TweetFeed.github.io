@@ -69,12 +69,16 @@
 	<!-- Custom styles for this template -->
 	<link href="../css/sb-admin-2.min.css" rel="stylesheet">
 	<!-- Custom CSS 0xDanielLopez -->
-	<link href="../css/index.min.css?v=87" rel="stylesheet">
-	<link href="../css/tweetfeed.min.css?v=87" rel="stylesheet">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.2.0/styles/default.min.css" integrity="sha512-3xLMEigMNYLDJLAgaGlDSxpGykyb+nQnJBzbkQy2a0gyVKL2ZpNOPIj1rD8IPFaJbwAgId/atho1+LBpWu5DhA==" crossorigin="anonymous" referrerpolicy="no-referrer">
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.2.0/highlight.min.js" integrity="sha512-MinqHeqca99q5bWxFNQEQpplMBFiUNrEwuuDj2rCSh1DgeeTXUgvgYIHZ1puBS9IKBkdfLMSk/ZWVDasa3Y/2A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<link href="../css/index.min.css?v=88" rel="stylesheet">
+	<link href="../css/tweetfeed.min.css?v=88" rel="stylesheet">
+	<!-- highlight.js off the critical path (21-12): the theme CSS and the
+	     script blocked first paint (PSI mobile FCP 1.8 s vs 1.1 s elsewhere).
+	     Token colours only, so a late swap shifts nothing. -->
+	<link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.2.0/styles/default.min.css" integrity="sha512-3xLMEigMNYLDJLAgaGlDSxpGykyb+nQnJBzbkQy2a0gyVKL2ZpNOPIj1rD8IPFaJbwAgId/atho1+LBpWu5DhA==" crossorigin="anonymous" referrerpolicy="no-referrer" onload="this.onload=null;this.rel='stylesheet'">
+	<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.2.0/styles/default.min.css" integrity="sha512-3xLMEigMNYLDJLAgaGlDSxpGykyb+nQnJBzbkQy2a0gyVKL2ZpNOPIj1rD8IPFaJbwAgId/atho1+LBpWu5DhA==" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.2.0/highlight.min.js" integrity="sha512-MinqHeqca99q5bWxFNQEQpplMBFiUNrEwuuDj2rCSh1DgeeTXUgvgYIHZ1puBS9IKBkdfLMSk/ZWVDasa3Y/2A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 	<script>
-	hljs.highlightAll();
+	document.addEventListener('DOMContentLoaded', function() { if (window.hljs) hljs.highlightAll(); });
 	</script>
 	<!-- Structured data -->
 	<script type="application/ld+json">
@@ -320,7 +324,8 @@
 		.hnt-chip:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offset: 2px; }
 		.hnt-chip[aria-pressed="true"] { background: var(--tf-bg-1178b3); color: var(--tf-fg-fff); font-weight: 600; }
 		.hnt-chip-n { opacity: 0.85; margin-left: 4px; font-variant-numeric: tabular-nums; }
-		.hnt-chip[aria-pressed="true"] .hnt-chip-n { opacity: 0.85; }
+		/* Full white on the pressed chip: 0.85 measured 3.94:1 on #1178b3 (PSI 21-12). */
+		.hnt-chip[aria-pressed="true"] .hnt-chip-n { opacity: 1; }
 		.hnt-status {
 			font-family: 'Rubik', sans-serif;
 			font-size: 13px;

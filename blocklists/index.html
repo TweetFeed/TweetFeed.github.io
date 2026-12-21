@@ -69,8 +69,8 @@
 	<link href="../css/sb-admin-2.min.css" rel="stylesheet">
 	<!-- Custom CSS 0xDanielLopez -->
 	<link href="../css/table.min.css?v=12" rel="stylesheet">
-	<link href="../css/index.min.css?v=87" rel="stylesheet">
-	<link href="../css/tweetfeed.min.css?v=87" rel="stylesheet">
+	<link href="../css/index.min.css?v=88" rel="stylesheet">
+	<link href="../css/tweetfeed.min.css?v=88" rel="stylesheet">
 	<!-- Structured data -->
 	<script type="application/ld+json">
 	{
@@ -433,7 +433,7 @@
 				<div id="presentationMobile" class="d-block d-md-none">
 					<br>
 					<p class="toph1" role="heading" aria-level="1"><i class="fas fa-ban" style="font-size: 36px;"></i> Blocklists</p>
-					<p style="font-size: 14px;"><em>Plain-text blocklists for Pi-hole, AdGuard, dnsmasq, RPZ, firewalls and SIEMs</em></p>
+					<p style="font-size: 14px;" role="heading" aria-level="2"><em>Plain-text blocklists for Pi-hole, AdGuard, dnsmasq, RPZ, firewalls and SIEMs</em></p>
 				</div>
 				<hr class="divider"> <!-- DIVIDER -->
 
@@ -454,7 +454,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="domains">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Domain list <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Pi-hole</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Domain list <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Pi-hole</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">Pi-hole, and anything that takes one bare domain per line.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/domains.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/domains.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/domains.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/domains.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -464,7 +464,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="hosts">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">hosts file <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">any /etc/hosts reader</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">hosts file <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">any /etc/hosts reader</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">/etc/hosts, Windows hosts file, some routers.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/hosts.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/hosts.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/hosts.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/hosts.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -474,7 +474,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="adguard">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">AdGuard rules <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">AdGuard</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">AdGuard rules <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">AdGuard</span></h3>
 								<ul class="tf-bullets" style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">
 									<li>AdGuard Home and uBlock-style filter lists.</li>
 									<li>Valid AdGuard/uBlock filter list.</li>
@@ -489,7 +489,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="ips">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">IP list <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">firewall</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">IP list <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">firewall</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">Firewalls and edge ACLs.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/ips.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/ips.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/ips.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/ips.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -499,7 +499,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="rpz">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">DNS RPZ zone <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">RPZ resolver</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">DNS RPZ zone <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">RPZ resolver</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">BIND, Unbound, PowerDNS Recursor.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/rpz.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/rpz.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/rpz.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/rpz.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -509,7 +509,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="dnsmasq">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">dnsmasq config <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">dnsmasq</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">dnsmasq config <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">dnsmasq</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">dnsmasq, including OpenWrt and pfSense.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/dnsmasq.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/dnsmasq.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/dnsmasq.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/dnsmasq.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -519,7 +519,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="urls">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Full URLs <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">SIEM</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Full URLs <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">SIEM</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">Proxies, IDS, SIEM/SOAR enrichment - matches on path, not just host.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/urls.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/urls.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/urls.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/urls.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -553,7 +553,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="zeek-intel">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Zeek intel file <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Zeek</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Zeek intel file <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Zeek</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">Zeek's Intelligence Framework, loaded with <code>redef Intel::read_files</code>.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/zeek-intel.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/zeek-intel.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/zeek-intel.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/zeek-intel.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -563,7 +563,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="wazuh-domains">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Wazuh domains CDB <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Wazuh</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Wazuh domains CDB <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Wazuh</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">Wazuh CDB list for a rule with <code>lookup="match_key"</code> on a domain field.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/wazuh-domains.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/wazuh-domains.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/wazuh-domains.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/wazuh-domains.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -573,7 +573,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="wazuh-ips">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Wazuh IPs CDB <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Wazuh</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Wazuh IPs CDB <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Wazuh</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">Wazuh CDB list for a rule with <code>lookup="address_match_key"</code> on <code>srcip</code>/<code>dstip</code>.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/wazuh-ips.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/wazuh-ips.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/wazuh-ips.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/wazuh-ips.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -594,7 +594,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="domains-corroborated">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Domain list (corroborated) <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Corroborated</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Domain list (corroborated) <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Corroborated</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">domains.txt entries also listed by URLhaus, ThreatFox, MalwareBazaar, USOM or IPsum.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/domains-corroborated.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/domains-corroborated.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/domains-corroborated.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/domains-corroborated.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -604,7 +604,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="ips-corroborated">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">IP list (corroborated) <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Corroborated</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">IP list (corroborated) <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Corroborated</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">ips.txt entries also listed by URLhaus, ThreatFox, MalwareBazaar, USOM or IPsum.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/ips-corroborated.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/ips-corroborated.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/ips-corroborated.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/ips-corroborated.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -614,7 +614,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="urls-corroborated">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Full URLs (corroborated) <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Corroborated</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Full URLs (corroborated) <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">Corroborated</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">urls.txt entries also listed by URLhaus, ThreatFox, MalwareBazaar, USOM or IPsum.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/urls-corroborated.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/urls-corroborated.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/urls-corroborated.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/urls-corroborated.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -644,7 +644,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="sha256">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">SHA-256 hashes <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">EDR/AV</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">SHA-256 hashes <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">EDR/AV</span></h3>
 								<ul class="tf-bullets" style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">
 									<li>One lowercase hex SHA-256 per line.</li>
 									<li>For Microsoft Defender for Endpoint's Indicators CSV import.</li>
@@ -661,7 +661,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="md5">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">MD5 hashes <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">EDR/AV</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">MD5 hashes <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">EDR/AV</span></h3>
 								<p style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">One lowercase hex MD5 per line, same use case as sha256.txt for tools that still key on MD5. About 130 hashes today.</p>
 								<p style="margin-bottom:0.5rem; font-size:13px;"><code>/v1/blocklist/md5.txt</code> <i class="tf-copy far fa-copy" data-copy="https://api.tweetfeed.live/v1/blocklist/md5.txt" role="button" tabindex="0" aria-label="Copy URL to clipboard" data-tip="Copy URL"></i></p>
 								<pre class="code-block code-block-sm" style="margin-bottom:0; white-space:pre;">curl -sfL https://api.tweetfeed.live/v1/blocklist/md5.txt <i class="tf-copy far fa-copy" data-copy="curl -sfL https://api.tweetfeed.live/v1/blocklist/md5.txt" role="button" tabindex="0" aria-label="Copy curl command to clipboard"></i></pre>
@@ -671,7 +671,7 @@
 					<div class="col-lg-6 col-12 mb-4">
 						<div class="card h-100" id="nrd-domains">
 							<div class="card-body">
-								<h4 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Newly registered domains <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">NRD</span></h4>
+								<h3 style="font-family:'Rubik',sans-serif; font-size:17px; margin-bottom:0.35rem;">Newly registered domains <span style="font-size:11px; padding:2px 7px; background:var(--tf-bg-000); color:var(--tf-fg-fff); border-radius:3px; vertical-align:middle;">NRD</span></h3>
 								<ul class="tf-bullets" style="color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif; margin-bottom:0.6rem;">
 									<li>Subset of <code>domains.txt</code> with a young registrable apex.</li>
 									<li>Young: created 30 days or less before TweetFeed's first report.</li>

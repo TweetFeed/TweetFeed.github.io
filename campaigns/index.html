@@ -61,8 +61,8 @@
 	<link rel="preload" href="../vendor/fontawesome/css/all.min.css?v=1" as="style" onload="this.onload=null;this.rel='stylesheet'">
 	<noscript><link href="../vendor/fontawesome/css/all.min.css?v=1" rel="stylesheet"></noscript>
 	<link href="../css/sb-admin-2.min.css" rel="stylesheet">
-	<link href="../css/index.min.css?v=87" rel="stylesheet">
-	<link href="../css/tweetfeed.min.css?v=87" rel="stylesheet">
+	<link href="../css/index.min.css?v=88" rel="stylesheet">
+	<link href="../css/tweetfeed.min.css?v=88" rel="stylesheet">
 	<script type="application/ld+json">
 	{
 		"@context": "https://schema.org",
@@ -239,9 +239,9 @@
 			letter-spacing: 0.03em;
 			line-height: 1.6;
 			background: var(--tf-bg-fff);
-			color: var(--tf-fg-9a9a9a);
+			/* was #9a9a9a at opacity .75 = #b2b2b3, 2.1:1 on white (PSI 21-12) */
+			color: var(--tf-fg-6c757d);
 			cursor: pointer;
-			opacity: 0.75;
 		}
 		.tfc-filter-chip:hover { opacity: 1; }
 		.tfc-filter-chip.active { border-color: var(--tf-bd-000); opacity: 1; }
@@ -297,7 +297,7 @@
 			padding: 0 2px;
 			font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 			font-size: 11px;
-			color: var(--tf-fg-6c757d);
+			color: var(--tf-fg-5a5a5a); /* #6c757d was 4.45:1 on the toolbar ground */
 			text-decoration: underline;
 			text-underline-offset: 2px;
 			cursor: pointer;
@@ -1411,7 +1411,7 @@
 				<div id="presentationMobile" class="d-block d-md-none">
 					<br>
 					<p class="toph1" role="heading" aria-level="1"><i class="fas fa-project-diagram" style="font-size: 36px;"></i> AI Campaigns</p>
-					<p style="font-size: 14px;"><em>Daily AI-clustered campaign narratives</em></p>
+					<p style="font-size: 14px;" role="heading" aria-level="2"><em>Daily AI-clustered campaign narratives</em></p>
 				</div>
 				<hr class="divider">
 

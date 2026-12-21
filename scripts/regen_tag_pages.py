@@ -35,10 +35,11 @@ HTTP_TIMEOUT = 30
 TYPE_COLORS = {
     # --tf-* tokens (css/tweetfeed.css): the light values are the original hexes, the dark theme
     # swaps in tints that keep the badge text readable. Raw hex here would be re-stamped by the
-    # nightly regen and undo the dark skin.
+    # nightly regen and undo the dark skin. domain/ip use --tf-fg-typeink (dark ink in light,
+    # white in dark): white on #3399FF/#02bf0f is 2.94/2.48:1 (PSI color-contrast, 21-12).
     "url": ("var(--tf-bg-0026e6)", "var(--tf-fg-fff)"),
-    "domain": ("var(--tf-bg-3399ff)", "var(--tf-fg-fff)"),
-    "ip": ("var(--tf-bg-02bf0f)", "var(--tf-fg-fff)"),
+    "domain": ("var(--tf-bg-3399ff)", "var(--tf-fg-typeink)"),
+    "ip": ("var(--tf-bg-02bf0f)", "var(--tf-fg-typeink)"),
     "sha256": ("var(--tf-bg-ffc34d)", "var(--tf-fg-1c1c1c)"),
     "md5": ("var(--tf-bg-ffc34d)", "var(--tf-fg-1c1c1c)"),
 }

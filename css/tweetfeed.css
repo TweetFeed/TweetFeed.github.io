@@ -132,7 +132,7 @@
 	--tf-fg-fff: #fff;
 	--tf-fg-4b5563: #4b5563;
 	--tf-fg-3a6f96: #3a6f96;
-	--tf-fg-9aa0a6: #9aa0a6;
+	--tf-fg-9aa0a6: #6b7075; /* was #9aa0a6: 2.6:1 on white (campaigns notes, units, caps); 4.9:1 now (PSI 21-12) */
 	--tf-fg-c2185b: #c2185b;
 	--tf-fg-444: #444;
 	--tf-fg-222: #222;
@@ -414,6 +414,9 @@ a.twitterUser.btn { text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.65); }
 	margin-bottom: 1rem;
 }
 .dash-toolbar .toolbar-group { display: flex; align-items: center; gap: 0.5rem; }
+/* Bootstrap outline-secondary text (#858796) is 3.37:1 on this #f8f9fa ground (PSI 21-12):
+   resting state only, hover/active keep their filled look. */
+.dash-toolbar .btn-outline-secondary:not(:hover):not(:active):not(.active) { color: var(--tf-fg-5a5a5a); }
 .dash-toolbar .progress { flex: 1; min-width: 80px; max-width: 180px; height: 6px; margin: 0; }
 
 /* Empty-state notice for "filters returned zero results" cases. */
@@ -555,6 +558,24 @@ hr.divider {
    entirely in trailing `#` comments. #5a5a5a is 4.9:1 on the same ground. */
 .code-block .hljs-comment,
 .code-block .hljs-quote { color: var(--tf-fg-5a5a5a); }
+/* Same story for the theme's other light tokens on #DEDEDE (PSI 21-12):
+   #BC6060 3.1:1, #78A960 2.0:1, #397300 4.3:1, #1F7199 4.0:1, #4D99BF 3.0:1.
+   Same hues, darkened to >= 5.3:1. Dark theme keeps its own palette below. */
+.code-block .hljs-regexp,
+.code-block .hljs-symbol,
+.code-block .hljs-variable,
+.code-block .hljs-template-variable,
+.code-block .hljs-link,
+.code-block .hljs-selector-attr,
+.code-block .hljs-operator,
+.code-block .hljs-selector-pseudo { color: #8f3a3a; }
+.code-block .hljs-literal { color: #356023; }
+.code-block .hljs-built_in,
+.code-block .hljs-bullet,
+.code-block .hljs-code,
+.code-block .hljs-addition { color: #2f5f00; }
+.code-block .hljs-meta { color: #185a7a; }
+.code-block .hljs-meta .hljs-string { color: #245d7a; }
 
 /* Changelog cards: one <article class="card cl-entry"> per entry, with a
    coloured type tag + ISO date in the meta row. Reuses .card black border

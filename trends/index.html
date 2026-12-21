@@ -69,8 +69,8 @@
 	<link href="../css/sb-admin-2.min.css" rel="stylesheet">
 	<!-- Custom CSS 0xDanielLopez -->
 	<link href="../css/table.min.css?v=12" rel="stylesheet">
-	<link href="../css/index.min.css?v=87" rel="stylesheet">
-	<link href="../css/tweetfeed.min.css?v=87" rel="stylesheet">
+	<link href="../css/index.min.css?v=88" rel="stylesheet">
+	<link href="../css/tweetfeed.min.css?v=88" rel="stylesheet">
 	<!-- Structured data -->
 	<script type="application/ld+json">
 	{
@@ -514,14 +514,15 @@
 				<!-- freshness:trendsstats:end -->
 				<hr class="divider"> <!-- DIVIDER -->
 
-				<div id="trendsLoading" class="text-center" style="padding:2rem 0;">
-					<img loading="lazy" style="height: 60px;width:auto;" src="../img/loading.svg" alt="Loading" width="60" height="60">
-				</div>
 				<div class="trd-fail-notice" id="trendsFailNotice" role="alert">
 					<i class="fas fa-exclamation-circle"></i> Could not load trend data right now. Please try again later.
 				</div>
 
-				<div id="trendsContent" style="display:none;">
+				<!-- Visible from the HTML (21-12): hidden until trends.json arrived, the
+				     LCP node (the first h3) painted only after the fetch, LCP 3.5 s on PSI
+				     mobile. The '-' placeholders and fixed-height chart boxes hold the
+				     layout until renderTrends() fills them. -->
+				<div id="trendsContent">
 
 					<!-- Headline figures. The page already carried all four, but
 					     scattered mid-page: the first number sat 1,799px down, so
@@ -696,7 +697,7 @@
 
 				</div>
 
-				<section class="faq-section" id="trendsFaq" style="display:none;">
+				<section class="faq-section" id="trendsFaq">
 					<h3 class="section-heading">Frequently asked questions</h3>
 					<details>
 						<summary>What does this page measure?</summary>
@@ -1221,9 +1222,6 @@
 		}
 
 		function renderTrends(data) {
-			$('#trendsLoading').hide();
-			$('#trendsContent').show();
-			$('#trendsFaq').show();
 
 			if (data.generated_at) {
 				$('#trendsGeneratedLine').text('Last updated: ' + TweetFeed.formatDateLong(data.generated_at));
@@ -1240,10 +1238,8 @@
 		}
 
 		function showTrendsFailure() {
-			$('#trendsLoading').hide();
 			$('#trendsContent').hide();
 			$('#trendsFailNotice').show();
-			$('#trendsFaq').show();
 		}
 
 		$(function() {
