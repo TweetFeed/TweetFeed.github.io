@@ -33,6 +33,22 @@
 		}
 	})();
 	</script>
+	<script>
+	(function () {
+		if (!window.matchMedia || !window.MutationObserver) return;
+		var m = window.matchMedia('(max-width: 991.98px)');
+		var mo = new MutationObserver(function () {
+			var d = document.querySelector('.docs-nav-collapse');
+			if (!d) return;
+			mo.disconnect();
+			function sync() { d.open = !m.matches; }
+			sync();
+			if (m.addEventListener) m.addEventListener('change', sync);
+		});
+		mo.observe(document.documentElement, {childList: true, subtree: true});
+		document.addEventListener('DOMContentLoaded', function () { mo.disconnect(); });
+	})();
+	</script>
 	<!-- /site-theme-init -->
 	<meta name="description" content="Privacy policy for tweetfeed.live, the TweetFeed API, and the MCP server: no accounts, no cookies, rate-limit logs, and how to contact me.">
 	<meta name="author" content="tweetfeed.live">

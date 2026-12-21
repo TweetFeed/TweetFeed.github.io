@@ -33,6 +33,22 @@
 		}
 	})();
 	</script>
+	<script>
+	(function () {
+		if (!window.matchMedia || !window.MutationObserver) return;
+		var m = window.matchMedia('(max-width: 991.98px)');
+		var mo = new MutationObserver(function () {
+			var d = document.querySelector('.docs-nav-collapse');
+			if (!d) return;
+			mo.disconnect();
+			function sync() { d.open = !m.matches; }
+			sync();
+			if (m.addEventListener) m.addEventListener('change', sync);
+		});
+		mo.observe(document.documentElement, {childList: true, subtree: true});
+		document.addEventListener('DOMContentLoaded', function () { mo.disconnect(); });
+	})();
+	</script>
 	<!-- /site-theme-init -->
 	<meta name="description" content="IOCs tagged phishing: public phishing infrastructure observed by security researchers on Twitter/X. 31,190 hits last year. Updated every 15 min.">
 	<meta name="author" content="tweetfeed.live">
@@ -349,27 +365,6 @@
 						<li><a href="../../changelog/">Changelog</a></li>
 					</ul>
 				</details>
-				<script>
-					/* Collapse the docs nav on small screens. Inline on purpose: no FOUC
-					   (it runs before first paint, js/utils.js loads at the end of <body>).
-					   js/utils.js now loads on every page, threat-intelligence-guide included
-					   (the dark-mode toggle handler lives there).
-					   The markup ships `open`, so desktop and any JS-disabled browser get the
-					   full list with no CSS trickery. CSS cannot close it: a closed <details>
-					   is hidden by the UA through its slot, and an author-level display:block
-					   on the child does not override that (measured: sidebar rendered 0px tall
-					   on desktop). The change listener matters, or a reader who collapses on a
-					   phone and rotates to landscape gets a list that is closed AND has its
-					   summary display:none, i.e. unreachable. */
-					(function () {
-						var d = document.querySelector('.docs-nav-collapse');
-						if (!d || !window.matchMedia) return;
-						var m = window.matchMedia('(max-width: 991.98px)');
-						function sync() { d.open = !m.matches; }
-						sync();
-						if (m.addEventListener) m.addEventListener('change', sync);
-					})();
-				</script>
 			</aside>
 
 							<main class="docs-content">

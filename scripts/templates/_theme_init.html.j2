@@ -5,7 +5,23 @@
     shell_context()["shell_theme_init"]. Do NOT hand-edit the copies in pages.
     Contract: SPEC.md of the dark-mode work (storage key `site-theme`, attribute
     `data-site-theme`, follows prefers-color-scheme while nothing is stored).
-    js/utils.js owns the click handler and the live system-follow. -#}
+    js/utils.js owns the click handler and the live system-follow.
+
+    The second script collapses the docs sidebar (.docs-nav-collapse) on small
+    screens. It used to sit inline right after the sidebar, mid-<body>; an
+    inline script there waits for the pending stylesheets, so the parser
+    stopped at it and Chrome painted the header alone, then the main content a
+    frame later. Lighthouse then simulated mobile LCP at 2.1-2.4 s instead of
+    1.1 s on the docs pages whose LCP is in the main column (lab 21-12-2026:
+    LCP one frame after FCP in 8 of 8 loads before, 0 of 8 after; CLS 0).
+    From here it runs before any stylesheet and closes the <details> from a
+    MutationObserver, which fires before the frame that would show it open, so
+    there is still no flash. The markup keeps shipping `open`, so desktop and
+    any JS-disabled browser get the full list (CSS cannot close a <details>).
+    The change listener matters, or a reader who collapses on a phone and
+    rotates to landscape gets a list that is closed AND has its summary
+    display:none, i.e. unreachable. Pages without the sidebar never match and
+    the observer stops at DOMContentLoaded. -#}
 <!-- site-theme-init -->
 <script>
 (function () {
@@ -22,6 +38,22 @@
 		m.content = 'dark';
 		document.head.appendChild(m);
 	}
+})();
+</script>
+<script>
+(function () {
+	if (!window.matchMedia || !window.MutationObserver) return;
+	var m = window.matchMedia('(max-width: 991.98px)');
+	var mo = new MutationObserver(function () {
+		var d = document.querySelector('.docs-nav-collapse');
+		if (!d) return;
+		mo.disconnect();
+		function sync() { d.open = !m.matches; }
+		sync();
+		if (m.addEventListener) m.addEventListener('change', sync);
+	});
+	mo.observe(document.documentElement, {childList: true, subtree: true});
+	document.addEventListener('DOMContentLoaded', function () { mo.disconnect(); });
 })();
 </script>
 <!-- /site-theme-init -->
