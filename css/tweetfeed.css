@@ -556,6 +556,13 @@ hr.divider {
    (1.4.3). Measured: 10 comment tokens render on /hunt/, and they are
    load-bearing - the blocklist recipe says which of its seven files is which
    entirely in trailing `#` comments. #5a5a5a is 4.9:1 on the same ground. */
+/* Links inside grey text are bold (owner's choice 21-12 between 3 mockups;
+   underline NO). The link blue #3a6f96 is only 1.1-1.7:1 against these
+   greys, so colour alone did not tell it apart (PSI link-in-text-block).
+   Code-wrapped links already differ by font, so table links skip them. */
+.tf-note a, .hnt-note a, .hnt-group-note a, .tf-grey-list a, .tfl-hint a,
+.tf-code-label a, .tf-doc-table td a:not(:has(code)), .alert a { font-weight: 600; }
+
 .code-block .hljs-comment,
 .code-block .hljs-quote { color: var(--tf-fg-5a5a5a); }
 /* Same story for the theme's other light tokens on #DEDEDE (PSI 21-12):
