@@ -292,12 +292,12 @@ class Integration(NamedTuple):
 INTEGRATIONS = [
     Integration(
         "OpenCTI", "hunt/#stack-opencti", "img/logo_opencti.png",
-        "OpenCTI, threat intelligence platform with an official TweetFeed connector",
+        "OpenCTI, Threat Intelligence platform with an official TweetFeed connector",
         282, 60,
     ),
     Integration(
         "MISP", "feeds/#misp", "img/logo_misp.png",
-        "MISP, threat intelligence sharing platform with TweetFeed in its default feed list",
+        "MISP, Threat Intelligence sharing platform with TweetFeed in its default feed list",
         214, 60,
         lockup=True,
     ),
@@ -308,7 +308,7 @@ INTEGRATIONS = [
     ),
     Integration(
         "IntelOwl", "hunt/#stack-intelowl", "img/logo_intelowl.png",
-        "IntelOwl, threat intelligence platform with a built-in TweetFeed analyzer",
+        "IntelOwl, Threat Intelligence platform with a built-in TweetFeed analyzer",
         321, 60,
     ),
 ]
