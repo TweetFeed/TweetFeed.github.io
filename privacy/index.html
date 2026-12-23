@@ -341,7 +341,7 @@
 				<p class="mb-2">Cloudflare serves all requests. It sees your IP address and User-Agent, and it applies a rate limit of 50 requests in 10 seconds for each IP.</p>
 				<p class="mb-2">The access logs at the CDN and host level hold your IP address, User-Agent, request path, and referer. I use them for abuse prevention, troubleshooting, and rate limiting. They are short-lived, typically 30 days or less. The legal basis is my legitimate interest (Art. 6(1)(f) GDPR).</p>
 				<p class="mb-2">The API also counts single-IOC lookups (<code>/v1/ioc</code>) for each IP. It does not block them today. When one IP sends more than 20 in a minute, the API writes one log line with that IP address, User-Agent, and request path.</p>
-				<p class="mb-2">Cloudflare Workers Logs is on for the API and the MCP server. It can record the request URL and status for a short time (days). For a lookup, the URL can contain the value you look up. The MCP server writes no log lines of its own and does not read your IP address.</p>
+				<p class="mb-2">Cloudflare Workers Logs is on for the API and the MCP server. It can record the request URL, headers (with your IP address and User-Agent), and status for a short time (days). For a lookup, the URL can contain the value you look up. The MCP server writes one log line for each call, with the MCP method, the tool or prompt name, and the error code. It never writes the values you look up, and it does not read your IP address.</p>
 
 				<h2 id="data" class="h5 mt-4 mb-2 font-weight-bold">The data</h2>
 				<p class="mb-2">The IOCs come from public posts on X. I do not read private messages or protected accounts. For each IOC, I keep the post link and the handle of its author as source data. I keep the IOC dataset, with the handle, with no expiry date, as a public archive. The data is public domain (<a href="../tos/#data-license">CC0 1.0</a>).</p>
@@ -367,7 +367,7 @@
 				<p class="mb-2">You have the right to access, rectification, erasure, restriction, and portability of your data. You can also object to processing that is based on my legitimate interest. To use a right, contact me as described below. You can also complain to the Spanish data protection authority (<a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer">AEPD</a>).</p>
 				<p class="mb-2">To contact me, send an X DM to <a href="https://x.com/0xDanielLopez" target="_blank" rel="noopener noreferrer">@0xDanielLopez</a> or open a <a href="https://github.com/0xDanielLopez/TweetFeed/issues" target="_blank" rel="noopener noreferrer">GitHub issue</a>. A GitHub issue is public, so do not post private data in it. I use what you send only to reply to you about TweetFeed. TweetFeed has no email address.</p>
 
-				<small>Last updated: 24 October 2026</small>
+				<small>Last updated: 23 December 2026</small>
 				</div>
 			</div>
 			<!-- End of Main Content -->
