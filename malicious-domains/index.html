@@ -483,7 +483,10 @@
 				<h3 class="section-heading tf-block-head">Recent samples</h3>
 				<div class="card mb-4">
 					<div class="card-body">
-						<p style="margin-bottom:0.75rem; color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif;">Latest Domains from the past 7 days. Live from <a href="https://api.tweetfeed.live/v1/week/domain" target="_blank" rel="noopener noreferrer"><code>api.tweetfeed.live/v1/week/domain</code></a>.</p>
+						<div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem 1.25rem; margin-bottom:0.75rem;">
+							<p style="flex:999 1 260px; max-width:none; margin-bottom:0; color:var(--tf-fg-737373); font-size:14px; font-family:'Rubik',sans-serif;">Latest Domains from the past 7 days. Live from <a href="https://api.tweetfeed.live/v1/week/domain" target="_blank" rel="noopener noreferrer"><code>api.tweetfeed.live/v1/week/domain</code></a>.</p>
+							<button class="btn btn-tf btn-sm" type="button" id="samplesCopy" style="display:none; flex:1 0 auto; min-height:40px;"><i class="far fa-copy" aria-hidden="true"></i> <span data-pill-label aria-live="polite"></span></button>
+						</div>
 						<div id="samplesLoading" class="text-center" style="padding: 2rem 0;">
 							<img loading="lazy" style="height: 32px; width:auto;" src="../img/loading.svg" alt="Loading samples" width="32" height="32">
 						</div>
@@ -753,6 +756,16 @@
 			}
 			$('#samplesLoading').hide();
 			$('#samplesContainer').show();
+			// One tap copies the rows on screen: ten, or the five a phone shows. utils.js does the copy ([data-copy-pill]).
+			function syncSamplesCopy() {
+				const values = $tbody.children('tr:visible').find('.tf-copy').map(function() { return $(this).attr('data-copy'); }).get();
+				const button = document.getElementById('samplesCopy');
+				if (button.dataset.pillBusy) return;
+				const what = values.length + ' domains';
+				$(button).attr({ 'data-copy-pill': values.join('\n'), 'data-copied-label': 'Copied ' + what }).toggle(values.length > 1).find('[data-pill-label]').text('Copy ' + what);
+			}
+			syncSamplesCopy();
+			$(window).on('resize', syncSamplesCopy);
 		}).fail(function() {
 			$('#samplesLoading').hide();
 			$('#samplesError').show();
